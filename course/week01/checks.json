@@ -1,0 +1,83 @@
+{
+  "week": "week01",
+  "days": {
+    "day1-atoms": {
+      "expect": [
+        "42",
+        "42"
+      ],
+      "probes": [
+        {
+          "q": "!(match &self (likes amina $f) $f)",
+          "expect": [
+            "banana",
+            "mango"
+          ]
+        },
+        {
+          "q": "!(match &self (likes joseph $f) $f)",
+          "expect": [
+            "chapati"
+          ]
+        }
+      ]
+    },
+    "day2-ask": {
+      "expect": [
+        "5",
+        "6",
+        "42",
+        "12",
+        "25"
+      ]
+    },
+    "day3-match": {
+      "expect": [
+        "blue",
+        "green",
+        "blood"
+      ]
+    },
+    "day4-rules": {
+      "expect": [
+        "42",
+        "100",
+        "42"
+      ]
+    },
+    "day5-mini-project": {
+      "expect": [
+        "dog",
+        "woof",
+        "meow"
+      ]
+    },
+    "day6-review": {
+      "expect": [
+        "15",
+        "12",
+        "orange",
+        "27",
+        "sunset"
+      ]
+    },
+    "day7-mastery": {
+      "expect": [
+        "42",
+        "35",
+        "friday",
+        "81",
+        "144",
+        "cat"
+      ],
+      "probes": [
+        {
+          "q": "!(match &self (pet nala $k) $k)",
+          "expect": [
+            "cat"
+          ]
+        }
+      ]
+    }
+  }
+}

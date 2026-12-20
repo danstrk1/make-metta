@@ -1,0 +1,10 @@
+; Day 7 answer key.
+!(+ 12 30)
+!(* 5 (- 10 3))
+(likes school friday)
+!(match &self (likes school $day) $day)
+(= (square $x) (* $x $x))
+!(square 9)
+!(square 12)
+(pet nala cat)
+!(match &self (pet nala $kind) $kind)

@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""The grader. Runs your sheet, compares the answers it prints.
+Usage: python3 tools/check.py week01 [--day N] [--solution] [--root PATH]
+Answers are compared as a sorted multiset: order does not matter in week 1.
+--solution grades the answer key (CI does this). It never unlocks your week.
+"""
+import argparse, json, sys, time
+from pathlib import Path
+
+def flat(m, src):
+    out = m.run(src)
+    return sorted(str(a) for interp in out for a in interp)
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("week")
+    ap.add_argument("--day", type=int)
+    ap.add_argument("--solution", action="store_true")
+    ap.add_argument("--root")
+    args = ap.parse_args()
+    root = Path(args.root) if args.root else Path(__file__).resolve().parent.parent
+    wdir = root / "course" / args.week
+    checks = json.loads((wdir / "checks.json").read_text())
+    days = sorted(checks["days"])
+    if args.day is not None and not (1 <= args.day <= len(days)):
+        print(f"--day must be 1..{len(days)}")
+        sys.exit(2)
+
+    progress_path = root / "progress.json"
+    progress = json.loads(progress_path.read_text()) if progress_path.exists() else {}
+
+    # Mastery gate: later weeks need week01 day7 green. The rule lives in code.
+    if args.week != "week01":
+        ok = progress.get("week01", {}).get("day7-mastery") == "pass"
+        if not ok:
+            print("LOCKED: pass week01 day7-mastery first. That is the Kumon contract.")
+            sys.exit(2)
+
+    selected = [days[args.day - 1]] if args.day else days
+    from hyperon import MeTTa
+    failed = []
+    for day in selected:
+        spec = checks["days"][day]
+        fname = "solution.metta" if args.solution else "exercise.metta"
+        src = (wdir / day / fname).read_text()
+        m = MeTTa()
+        got = flat(m, src)
+        want = sorted(spec["expect"])
+        problems = []
+        if got != want:
+            problems.append(f"answers: expected {want}, got {got}")
+        for probe in spec.get("probes", []):
+            pgot = flat(m, probe["q"])
+            if pgot != sorted(probe["expect"]):
+                problems.append(f"probe {probe['q']}: expected {sorted(probe['expect'])}, got {pgot}")
+        if problems:
+            failed.append(day)
+            print(f"{day}: FAIL")
+            for p in problems:
+                print("   " + p)
+        else:
+            print(f"{day}: PASS ({len(want)} answers)")
+        if not args.solution:
+            progress.setdefault(args.week, {})[day] = "fail" if problems else "pass"
+
+    if not args.solution:
+        progress.setdefault("_meta", {})["updated"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+        progress_path.write_text(json.dumps(progress, indent=2))
+
+    if failed:
+        print("\nFix your sheet and run me again. Repeating until right is the method.")
+        sys.exit(1)
+    if not args.day and not args.solution and "day7-mastery" in selected:
+        print("\nWEEK 1 COMPLETE. Week 2 is unlocked when it exists. Well done.")
+
+if __name__ == "__main__":
+    main()
