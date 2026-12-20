@@ -1,0 +1,106 @@
+{
+  "week": "week10",
+  "days": {
+    "day1-forward": {
+      "probes_only": true,
+      "probes": [
+        {
+          "q": "!(match &self (grandparent $a $c) ($a $c))",
+          "expect": [
+            "(tom ann)",
+            "(bob kim)"
+          ]
+        }
+      ]
+    },
+    "day2-backward": {
+      "expect": [
+        "ann",
+        "kim",
+        "kim"
+      ]
+    },
+    "day3-applicable": {
+      "expect": [
+        "roomB"
+      ]
+    },
+    "day4-apply": {
+      "probes_only": true,
+      "probes": [
+        {
+          "q": "!(match &self (at robot $s) $s)",
+          "expect": [
+            "roomB"
+          ]
+        }
+      ]
+    },
+    "day5-plan": {
+      "expect": [
+        "(h cx)",
+        "s1"
+      ]
+    },
+    "day6-review": {
+      "probes_only": true,
+      "probes": [
+        {
+          "q": "!(match &self (grandparent $a $c) ($a $c))",
+          "expect": [
+            "(tom ann)",
+            "(bob kim)"
+          ]
+        },
+        {
+          "q": "!(ancestor tom kim)",
+          "expect": [
+            "kim"
+          ]
+        },
+        {
+          "q": "!(applicable $d)",
+          "expect": [
+            "roomB"
+          ]
+        },
+        {
+          "q": "!(plan2)",
+          "expect": [
+            "(h cx)"
+          ]
+        }
+      ]
+    },
+    "day7-mastery": {
+      "probes_only": true,
+      "probes": [
+        {
+          "q": "!(match &self (grandparent $a $c) ($a $c))",
+          "expect": [
+            "(tom ann)",
+            "(bob kim)"
+          ]
+        },
+        {
+          "q": "!(ancestor bob ann)",
+          "expect": [
+            "ann"
+          ]
+        },
+        {
+          "q": "!(plan2)",
+          "expect": [
+            "(h cx)"
+          ]
+        },
+        {
+          "q": "!(match &self (at robot $s) $s)",
+          "expect": [
+            "roomB"
+          ]
+        }
+      ]
+    }
+  }
+}
