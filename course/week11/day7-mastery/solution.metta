@@ -1,0 +1,10 @@
+(= (check $a $b) (if (== $a $b) pass (mismatch $a $b)))
+(likes amina mango)
+(= (fac $n) (if (== $n 0) 1 (* $n (fac (- $n 1)))))
+(: mango Fruit)
+
+!(check (fac 6) 720)
+!(check (get-metatype mango) Symbol)
+!(check (match &self (likes $p mango) $p) amina)
+!(check (py-inc 9) 10)
+!(py-inc bell)

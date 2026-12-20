@@ -1,0 +1,57 @@
+{
+  "week": "week11",
+  "days": {
+    "day1-matchbind": {
+      "expect": [
+        "pass",
+        "pass"
+      ]
+    },
+    "day2-grounded": {
+      "expect": [
+        "pass",
+        "(py-inc bell)"
+      ]
+    },
+    "day3-types": {
+      "expect": [
+        "pass",
+        "pass",
+        "pass"
+      ]
+    },
+    "day4-nondet": {
+      "expect": [
+        "pass",
+        "a",
+        "b"
+      ]
+    },
+    "day5-selftest": {
+      "expect": [
+        "pass",
+        "pass",
+        "pass",
+        "pass"
+      ]
+    },
+    "day6-review": {
+      "expect": [
+        "pass",
+        "pass",
+        "(py-inc bell)",
+        "a",
+        "b"
+      ]
+    },
+    "day7-mastery": {
+      "expect": [
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "(py-inc bell)"
+      ]
+    }
+  }
+}

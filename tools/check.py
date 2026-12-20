@@ -2,7 +2,7 @@
 """The grader. Runs your sheet, compares the answers it prints.
 Usage: python3 tools/check.py week01 [--day N] [--solution] [--root PATH]
 Answers compared as a sorted multiset. probes_only days grade space state.
-week06/07/08 get a host-side Python bridge (register_atom + OperationAtom).
+week06/07/08/11 get a host-side Python bridge (register_atom + OperationAtom).
 --solution grades the answer key (CI). It never unlocks your week.
 """
 import argparse, json, sys, time
@@ -14,7 +14,7 @@ def flat(m, src):
 
 def bridge(m, week):
     from hyperon import OperationAtom
-    if week == "week06":
+    if week in ("week06", "week11"):
         m.register_atom("py-inc", OperationAtom("py-inc", lambda x: x + 1))
         m.register_atom("py-add", OperationAtom("py-add", lambda a, b: a + b))
         m.register_atom("py-square", OperationAtom("py-square", lambda x: x * x))
