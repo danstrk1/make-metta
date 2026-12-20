@@ -38,3 +38,10 @@ Spine complete at week 12: publish the Bell Reasoner (copy day7-ship out,
 write its README, add it to AWESOME.md). The advanced track (PLN,
 collapse/imports/stdlib modules, distributed atomspace, MORK, performance)
 is optional and comes after.
+
+## Advanced track (optional, post-spine)
+- Week A1: Standard library (import!, lib_string, lib_memo)
+- Week A2: PLN probabilistic logic
+- Week A3: Distributed atomspace
+- Week A4: MORK backend
+- Week A5: Performance tuning

@@ -1,0 +1,94 @@
+{
+  "week": "adv_week01",
+  "days": {
+    "day1-modules": {
+      "probes_only": true,
+      "probes": [
+        {
+          "q": "!(match &self (config $k $v) $v)",
+          "expect": [
+            "prod"
+          ]
+        }
+      ]
+    },
+    "day2-memo": {
+      "probes_only": true,
+      "probes": [
+        {
+          "q": "!(double 5)",
+          "expect": [
+            "10"
+          ]
+        }
+      ]
+    },
+    "day3-memorec": {
+      "probes_only": true,
+      "probes": [
+        {
+          "q": "!(fib 10)",
+          "expect": [
+            "55"
+          ]
+        }
+      ]
+    },
+    "day4-strings": {
+      "probes_only": true,
+      "probes": [
+        {
+          "q": "!(py-len \"hello\")",
+          "expect": [
+            "5"
+          ]
+        }
+      ]
+    },
+    "day5-proj": {
+      "probes_only": true,
+      "probes": [
+        {
+          "q": "!(process \"hi\")",
+          "expect": [
+            "2"
+          ]
+        }
+      ]
+    },
+    "day6-review": {
+      "probes_only": true,
+      "probes": [
+        {
+          "q": "!(py-len \"abc\")",
+          "expect": [
+            "3"
+          ]
+        },
+        {
+          "q": "!(double 6)",
+          "expect": [
+            "12"
+          ]
+        }
+      ]
+    },
+    "day7-mastery": {
+      "probes_only": true,
+      "probes": [
+        {
+          "q": "!(py-len \"test\")",
+          "expect": [
+            "4"
+          ]
+        },
+        {
+          "q": "!(fib 6)",
+          "expect": [
+            "8"
+          ]
+        }
+      ]
+    }
+  }
+}

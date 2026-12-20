@@ -2,7 +2,6 @@
 """The grader. Runs your sheet, compares the answers it prints.
 Usage: python3 tools/check.py week01 [--day N] [--solution] [--root PATH]
 Answers compared as a sorted multiset. probes_only days grade space state.
-week06/07/08/11/12 get a host-side Python bridge (register_atom + OperationAtom).
 --solution grades the answer key (CI). It never unlocks your week.
 """
 import argparse, json, sys, time
@@ -26,6 +25,8 @@ def bridge(m, week):
         m.register_atom("py-fib", OperationAtom("py-fib", _fib))
     if week in ("week07", "week08", "week12"):
         m.register_atom("qml-bell-00", OperationAtom("qml-bell-00", lambda name: 0.5))
+    if week == "adv_week01":
+        m.register_atom("py-len", OperationAtom("py-len", lambda s: len(s)))
 
 def main():
     ap = argparse.ArgumentParser()
@@ -90,7 +91,7 @@ def main():
         print("\nFix your sheet and run me again. Repeating until right is the method.")
         sys.exit(1)
     if not args.day and not args.solution and "day7-mastery" in selected:
-        print(f"\n{args.week.upper()} COMPLETE. The spine is finished. Ship it.")
+        print(f"\n{args.week.upper()} COMPLETE.")
 
 if __name__ == "__main__":
     main()
