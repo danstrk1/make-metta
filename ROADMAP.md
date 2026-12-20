@@ -1,24 +1,31 @@
 # The 12-week map
 
-One week = 5 learning days + 1 review day + 1 mastery check.
+One week = 5 learning days + 1 review + 1 mastery check.
 You unlock week N+1 only when week N's mastery check is green.
-Weeks 1-2 are built. The rest are promises with dates TBD -- we build them
-one at a time, the same way: lesson, sheet, checker, planted-bug proof.
+Weeks 1-4 are authored; CI proves each key on every push. Depth is four gates, not one cliff.
+
+| Phase | Weeks | Depth milestone |
+| --- | --- | --- |
+| Core language | 1-3 | can program: facts, queries, rules, recursion, control flow |
+| Types & structure | 4-6 | can engineer: types, spaces, Python interop |
+| Reasoning | 7-9 | can reason: knowledge bases, self-testing, unification |
+| Real systems | 10-12 | can ship: a planner, read hyperon, a self-testing capstone |
 
 | Week | You learn | You can then |
 | --- | --- | --- |
 | 1 | atoms, !, match, = | write facts, ask questions, teach simple rules |
-| 2 | many answers, collapse, add/remove atoms | handle non-determinism, grow the space at runtime |
+| 2 | many answers, two rules, the comma-join | chain facts in one query |
 | 3 | recursion, if, case, let | write rules that call themselves |
 | 4 | types: (: ...), arrows, get-type | say what a thing IS, catch mistakes early |
-| 5 | spaces beyond &self, imports, modules | organize a real program |
+| 5 | spaces, add/remove atoms, collapse/superpose, imports | grow the space at runtime, organize a program |
 | 6 | MeTTa + Python | call Python from MeTTa and back |
-| 7 | knowledge bases, graph walks | chain facts automatically (the day-5 dream) |
-| 8 | the standard library, self-testing files | test your own code like the MesTTo corpus does |
+| 7 | knowledge bases, graph walks | model and traverse real knowledge |
+| 8 | the standard library, self-testing files | test your own code like the MesTTo corpus |
 | 9 | logic patterns, unification | think in relations, Prolog-style |
 | 10 | chaining and a tiny planner | build a reasoner, not just queries |
 | 11 | under the hood: hyperon-experimental | read the interpreter's own tests |
 | 12 | capstone | ship your own self-testing MeTTa project |
 
-After week 12: publish your project, add it to AWESOME.md, and (optional)
-wire this course into DeepTutor as a Mastery Path.
+After week 12: an OPTIONAL advanced track (PLN, distributed atomspace, MORK,
+performance). It is not part of the core spine. Depth = finishing the spine
+and shipping the capstone, not adding weeks.

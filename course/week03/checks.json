@@ -1,0 +1,66 @@
+{
+  "week": "week03",
+  "days": {
+    "day1-if": {
+      "expect": [
+        "5",
+        "3",
+        "7",
+        "9"
+      ]
+    },
+    "day2-recursion": {
+      "expect": [
+        "120",
+        "1",
+        "10",
+        "0"
+      ]
+    },
+    "day3-case": {
+      "expect": [
+        "excellent",
+        "good",
+        "keep-going",
+        "two",
+        "many"
+      ]
+    },
+    "day4-let": {
+      "expect": [
+        "10",
+        "17",
+        "12"
+      ]
+    },
+    "day5-fib": {
+      "expect": [
+        "8",
+        "0",
+        "1",
+        "zero",
+        "one",
+        "many"
+      ]
+    },
+    "day6-review": {
+      "expect": [
+        "9",
+        "24",
+        "good",
+        "26",
+        "5"
+      ]
+    },
+    "day7-mastery": {
+      "expect": [
+        "8",
+        "15",
+        "one",
+        "20",
+        "13",
+        "one"
+      ]
+    }
+  }
+}

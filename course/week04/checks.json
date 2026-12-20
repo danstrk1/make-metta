@@ -1,0 +1,59 @@
+{
+  "week": "week04",
+  "days": {
+    "day1-metatype": {
+      "expect": [
+        "Symbol",
+        "Grounded",
+        "Expression",
+        "Variable"
+      ]
+    },
+    "day2-assert": {
+      "expect": [
+        "Fruit",
+        "Food"
+      ]
+    },
+    "day3-arrow": {
+      "expect": [
+        "(-> Number Number)",
+        "42"
+      ]
+    },
+    "day4-ruletype": {
+      "expect": [
+        "(-> Number Number Number)",
+        "5",
+        "Expression"
+      ]
+    },
+    "day5-typedkb": {
+      "expect": [
+        "(-> Symbol Symbol)",
+        "woof",
+        "Dog",
+        "Symbol"
+      ]
+    },
+    "day6-review": {
+      "expect": [
+        "Symbol",
+        "Fruit",
+        "(-> Number Number)",
+        "42",
+        "Expression"
+      ]
+    },
+    "day7-mastery": {
+      "expect": [
+        "Grounded",
+        "Food",
+        "(-> Number Number Number)",
+        "9",
+        "Variable",
+        "Expression"
+      ]
+    }
+  }
+}
