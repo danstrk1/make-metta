@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """The grader. Runs your sheet, compares the answers it prints.
 Usage: python3 tools/check.py week01 [--day N] [--solution] [--root PATH]
-Answers are compared as a sorted multiset: order does not matter.
---solution grades the answer key (CI does this). It never unlocks your week.
+Answers compared as a sorted multiset. probes_only days ignore the sheet's
+direct output and grade observable space state via probes instead.
+--solution grades the answer key (CI). It never unlocks your week.
 """
 import argparse, json, sys, time
 from pathlib import Path
@@ -29,7 +30,6 @@ def main():
     progress_path = root / "progress.json"
     progress = json.loads(progress_path.read_text()) if progress_path.exists() else {}
 
-    # Mastery gate for LEARNERS only. CI (--solution) bypasses it.
     if args.week != "week01" and not args.solution:
         prev = "week%02d" % (int(args.week[4:]) - 1)
         ok = progress.get(prev, {}).get("day7-mastery") == "pass"
@@ -46,10 +46,11 @@ def main():
         src = (wdir / day / fname).read_text()
         m = MeTTa()
         got = flat(m, src)
-        want = sorted(spec["expect"])
         problems = []
-        if got != want:
-            problems.append(f"answers: expected {want}, got {got}")
+        if not spec.get("probes_only"):
+            want = sorted(spec.get("expect", []))
+            if got != want:
+                problems.append(f"answers: expected {want}, got {got}")
         for probe in spec.get("probes", []):
             pgot = flat(m, probe["q"])
             if pgot != sorted(probe["expect"]):
@@ -60,7 +61,8 @@ def main():
             for p in problems:
                 print("   " + p)
         else:
-            print(f"{day}: PASS ({len(want)} answers)")
+            n = len(spec.get("probes", [])) if spec.get("probes_only") else len(spec.get("expect", []))
+            print(f"{day}: PASS ({n} checks)")
         if not args.solution:
             progress.setdefault(args.week, {})[day] = "fail" if problems else "pass"
 

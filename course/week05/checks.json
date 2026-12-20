@@ -1,0 +1,126 @@
+{
+  "week": "week05",
+  "days": {
+    "day1-add": {
+      "probes_only": true,
+      "probes": [
+        {
+          "q": "!(match &self (likes amina $f) $f)",
+          "expect": [
+            "banana",
+            "mango"
+          ]
+        },
+        {
+          "q": "!(match &self (likes joseph $f) $f)",
+          "expect": [
+            "chapati"
+          ]
+        }
+      ]
+    },
+    "day2-remove": {
+      "probes_only": true,
+      "probes": [
+        {
+          "q": "!(match &self (color grass $c) $c)",
+          "expect": []
+        },
+        {
+          "q": "!(match &self (color sky $c) $c)",
+          "expect": [
+            "blue"
+          ]
+        },
+        {
+          "q": "!(match &self (color $t red) $t)",
+          "expect": [
+            "blood"
+          ]
+        }
+      ]
+    },
+    "day3-collapse": {
+      "probes_only": true,
+      "probes": [
+        {
+          "q": "!(size-atom (all-likes))",
+          "expect": [
+            "3"
+          ]
+        },
+        {
+          "q": "!(match &self (likes amina $f) $f)",
+          "expect": [
+            "banana",
+            "chapati",
+            "mango"
+          ]
+        }
+      ]
+    },
+    "day4-superpose": {
+      "probes_only": true,
+      "probes": [
+        {
+          "q": "!(spread)",
+          "expect": [
+            "banana",
+            "mango"
+          ]
+        }
+      ]
+    },
+    "day5-grow": {
+      "probes_only": true,
+      "probes": [
+        {
+          "q": "!(grandparent-of ann)",
+          "expect": [
+            "tom"
+          ]
+        },
+        {
+          "q": "!(match &self (parent tom $x) $x)",
+          "expect": [
+            "bob"
+          ]
+        }
+      ]
+    },
+    "day6-review": {
+      "probes_only": true,
+      "probes": [
+        {
+          "q": "!(match &self (pet $p $k) $p)",
+          "expect": [
+            "rex"
+          ]
+        },
+        {
+          "q": "!(size-atom (collapse (match &self (pet $p $k) $p)))",
+          "expect": [
+            "1"
+          ]
+        }
+      ]
+    },
+    "day7-mastery": {
+      "probes_only": true,
+      "probes": [
+        {
+          "q": "!(count-likes)",
+          "expect": [
+            "1"
+          ]
+        },
+        {
+          "q": "!(match &self (likes amina $f) $f)",
+          "expect": [
+            "mango"
+          ]
+        }
+      ]
+    }
+  }
+}

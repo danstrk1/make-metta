@@ -2,7 +2,7 @@
 
 One week = 5 learning days + 1 review + 1 mastery check.
 You unlock week N+1 only when week N's mastery check is green.
-Weeks 1-4 are authored; CI proves each key on every push. Depth is four gates, not one cliff.
+Weeks 1-5 are authored; CI proves each key on every push. Depth is four gates, not one cliff.
 
 | Phase | Weeks | Depth milestone |
 | --- | --- | --- |
@@ -17,10 +17,10 @@ Weeks 1-4 are authored; CI proves each key on every push. Depth is four gates, n
 | 2 | many answers, two rules, the comma-join | chain facts in one query |
 | 3 | recursion, if, case, let | write rules that call themselves |
 | 4 | types: (: ...), arrows, get-type | say what a thing IS, catch mistakes early |
-| 5 | spaces, add/remove atoms, collapse/superpose, imports | grow the space at runtime, organize a program |
+| 5 | spaces, add/remove atoms, collapse/superpose | grow and shrink the space at runtime |
 | 6 | MeTTa + Python | call Python from MeTTa and back |
 | 7 | knowledge bases, graph walks | model and traverse real knowledge |
-| 8 | the standard library, self-testing files | test your own code like the MesTTo corpus |
+| 8 | the standard library, imports/modules, self-testing files | test your own code like the MesTTo corpus |
 | 9 | logic patterns, unification | think in relations, Prolog-style |
 | 10 | chaining and a tiny planner | build a reasoner, not just queries |
 | 11 | under the hood: hyperon-experimental | read the interpreter's own tests |

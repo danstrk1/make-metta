@@ -1,9 +1,92 @@
 #!/usr/bin/env python3
-"""add_week04.py -- Week 4: types. Also repairs the week03 README typo."""
+"""add_week05.py -- Week 5: spaces, add/remove, collapse, superpose.
+Adds probes_only grading (checks observable space state, not return shapes)."""
 import json
 from pathlib import Path
 R = Path(__file__).resolve().parent
 F = {}
+
+F["tools/check.py"] = r'''#!/usr/bin/env python3
+"""The grader. Runs your sheet, compares the answers it prints.
+Usage: python3 tools/check.py week01 [--day N] [--solution] [--root PATH]
+Answers compared as a sorted multiset. probes_only days ignore the sheet's
+direct output and grade observable space state via probes instead.
+--solution grades the answer key (CI). It never unlocks your week.
+"""
+import argparse, json, sys, time
+from pathlib import Path
+
+def flat(m, src):
+    out = m.run(src)
+    return sorted(str(a) for interp in out for a in interp)
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("week")
+    ap.add_argument("--day", type=int)
+    ap.add_argument("--solution", action="store_true")
+    ap.add_argument("--root")
+    args = ap.parse_args()
+    root = Path(args.root) if args.root else Path(__file__).resolve().parent.parent
+    wdir = root / "course" / args.week
+    checks = json.loads((wdir / "checks.json").read_text())
+    days = sorted(checks["days"])
+    if args.day is not None and not (1 <= args.day <= len(days)):
+        print(f"--day must be 1..{len(days)}")
+        sys.exit(2)
+
+    progress_path = root / "progress.json"
+    progress = json.loads(progress_path.read_text()) if progress_path.exists() else {}
+
+    if args.week != "week01" and not args.solution:
+        prev = "week%02d" % (int(args.week[4:]) - 1)
+        ok = progress.get(prev, {}).get("day7-mastery") == "pass"
+        if not ok:
+            print(f"LOCKED: pass {prev} day7-mastery first. That is the Kumon contract.")
+            sys.exit(2)
+
+    selected = [days[args.day - 1]] if args.day else days
+    from hyperon import MeTTa
+    failed = []
+    for day in selected:
+        spec = checks["days"][day]
+        fname = "solution.metta" if args.solution else "exercise.metta"
+        src = (wdir / day / fname).read_text()
+        m = MeTTa()
+        got = flat(m, src)
+        problems = []
+        if not spec.get("probes_only"):
+            want = sorted(spec.get("expect", []))
+            if got != want:
+                problems.append(f"answers: expected {want}, got {got}")
+        for probe in spec.get("probes", []):
+            pgot = flat(m, probe["q"])
+            if pgot != sorted(probe["expect"]):
+                problems.append(f"probe {probe['q']}: expected {sorted(probe['expect'])}, got {pgot}")
+        if problems:
+            failed.append(day)
+            print(f"{day}: FAIL")
+            for p in problems:
+                print("   " + p)
+        else:
+            n = len(spec.get("probes", [])) if spec.get("probes_only") else len(spec.get("expect", []))
+            print(f"{day}: PASS ({n} checks)")
+        if not args.solution:
+            progress.setdefault(args.week, {})[day] = "fail" if problems else "pass"
+
+    if not args.solution:
+        progress.setdefault("_meta", {})["updated"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+        progress_path.write_text(json.dumps(progress, indent=2))
+
+    if failed:
+        print("\nFix your sheet and run me again. Repeating until right is the method.")
+        sys.exit(1)
+    if not args.day and not args.solution and "day7-mastery" in selected:
+        print(f"\n{args.week.upper()} COMPLETE. Next week unlocks when it exists. Well done.")
+
+if __name__ == "__main__":
+    main()
+'''
 
 F[".github/workflows/verify.yml"] = r'''name: verify
 on: [push, pull_request]
@@ -21,293 +104,258 @@ jobs:
       - run: python3 tools/check.py week02 --solution
       - run: python3 tools/check.py week03 --solution
       - run: python3 tools/check.py week04 --solution
+      - run: python3 tools/check.py week05 --solution
       - run: python3 tools/prove_checker.py
 '''
 
-# repair the stray word from add_week03.py
-F["course/week03/README.md"] = r'''# Week 3 -- Rules that call themselves
+F["course/week05/README.md"] = r'''# Week 5 -- A space you can change
 
-Recursion is how MeTTa loops. if chooses, case matches a value against
-patterns, let names a middle result so you can reuse it. One idea a day.
-
-| Day | Idea | Sheet |
-| --- | --- | --- |
-| 1 | if: choose between two answers | day1-if |
-| 2 | recursion: a rule that calls itself | day2-recursion |
-| 3 | case: match a value against patterns | day3-case |
-| 4 | let: name a middle result | day4-let |
-| 5 | mini-project: fib + classify (recursion+let+case) | day5-fib |
-| 6 | review | day6-review |
-| 7 | mastery check (unlocks week 4) | day7-mastery |
-
-Check one day:  python3 tools/check.py week03 --day 3
-Check the week: python3 tools/check.py week03
-'''
-
-F["course/week04/README.md"] = r'''# Week 4 -- Saying what a thing IS
-
-Types are claims about atoms. get-metatype tells you the atom KIND
-(Symbol, Grounded, Expression, Variable). A bare (: x T) asserts a type;
-get-type reads it back. (-> A B R) is a function type. One idea a day.
+&self is a space: a bag of atoms you can grow and shrink at runtime.
+add-atom puts a fact in; remove-atom takes one out; collapse gathers many
+answers into one list; superpose spreads a list back into many answers.
+This week the grader checks what the space HOLDS after your changes.
 
 | Day | Idea | Sheet |
 | --- | --- | --- |
-| 1 | the four atom kinds: get-metatype | day1-metatype |
-| 2 | assert a type with (: x T) | day2-assert |
-| 3 | function types: (-> ...) | day3-arrow |
-| 4 | typing a rule, reading its type | day4-ruletype |
-| 5 | mini-project: a typed knowledge base | day5-typedkb |
+| 1 | add-atom: grow the space | day1-add |
+| 2 | remove-atom: shrink the space | day2-remove |
+| 3 | collapse: many answers -> one list | day3-collapse |
+| 4 | superpose: one list -> many answers | day4-superpose |
+| 5 | mini-project: a knowledge base that grows | day5-grow |
 | 6 | review | day6-review |
-| 7 | mastery check (unlocks week 5) | day7-mastery |
+| 7 | mastery check (unlocks week 6) | day7-mastery |
 
-Check one day:  python3 tools/check.py week04 --day 3
-Check the week: python3 tools/check.py week04
+Check one day:  python3 tools/check.py week05 --day 3
+Check the week: python3 tools/check.py week05
 '''
 
-F["course/week04/checks.json"] = json.dumps({
-    "week": "week04",
+F["course/week05/checks.json"] = json.dumps({
+    "week": "week05",
     "days": {
-        "day1-metatype": {"expect": ["Symbol","Grounded","Expression","Variable"]},
-        "day2-assert":   {"expect": ["Fruit","Food"]},
-        "day3-arrow":    {"expect": ["(-> Number Number)","42"]},
-        "day4-ruletype": {"expect": ["(-> Number Number Number)","5","Expression"]},
-        "day5-typedkb":  {"expect": ["(-> Symbol Symbol)","woof","Dog","Symbol"]},
-        "day6-review":   {"expect": ["Symbol","Fruit","(-> Number Number)","42","Expression"]},
-        "day7-mastery":  {"expect": ["Grounded","Food","(-> Number Number Number)","9","Variable","Expression"]},
+        "day1-add": {"probes_only": True, "probes": [
+            {"q": "!(match &self (likes amina $f) $f)", "expect": ["banana","mango"]},
+            {"q": "!(match &self (likes joseph $f) $f)", "expect": ["chapati"]}]},
+        "day2-remove": {"probes_only": True, "probes": [
+            {"q": "!(match &self (color grass $c) $c)", "expect": []},
+            {"q": "!(match &self (color sky $c) $c)", "expect": ["blue"]},
+            {"q": "!(match &self (color $t red) $t)", "expect": ["blood"]}]},
+        "day3-collapse": {"probes_only": True, "probes": [
+            {"q": "!(size-atom (all-likes))", "expect": ["3"]},
+            {"q": "!(match &self (likes amina $f) $f)", "expect": ["banana","chapati","mango"]}]},
+        "day4-superpose": {"probes_only": True, "probes": [
+            {"q": "!(spread)", "expect": ["banana","mango"]}]},
+        "day5-grow": {"probes_only": True, "probes": [
+            {"q": "!(grandparent-of ann)", "expect": ["tom"]},
+            {"q": "!(match &self (parent tom $x) $x)", "expect": ["bob"]}]},
+        "day6-review": {"probes_only": True, "probes": [
+            {"q": "!(match &self (pet $p $k) $p)", "expect": ["rex"]},
+            {"q": "!(size-atom (collapse (match &self (pet $p $k) $p)))", "expect": ["1"]}]},
+        "day7-mastery": {"probes_only": True, "probes": [
+            {"q": "!(count-likes)", "expect": ["1"]},
+            {"q": "!(match &self (likes amina $f) $f)", "expect": ["mango"]}]},
     }
 }, indent=2) + "\n"
 
 def day(folder, readme, ex, sol):
-    b = f"course/week04/{folder}/"
+    b = f"course/week05/{folder}/"
     F[b+"README.md"] = readme; F[b+"exercise.metta"] = ex; F[b+"solution.metta"] = sol
 
-day("day1-metatype",
-r'''# Day 1 -- the four atom kinds
+day("day1-add",
+r'''# Day 1 -- add-atom
 
-Every atom has a KIND, read with get-metatype:
-a word is Symbol, a number is Grounded, (things in brackets) is Expression,
-and $x is Variable. This is the skeleton of the language.
+A bare (likes amina mango) adds a fact when the file loads. add-atom adds
+one at RUNTIME, from inside a computation: !(add-atom &self (likes amina
+banana)). After it runs, the space really holds the new fact.
 
 ## Your turn
-First query given. Write the other three.
-Then:  python3 tools/check.py week04 --day 1
+One add is given. Write the second.
+Then:  python3 tools/check.py week05 --day 1
 ''',
 r'''; Day 1.
-!(get-metatype mango)
+(likes amina mango)
+!(add-atom &self (likes amina banana))
 
-; 1) the kind of the number 5
-
-; 2) the kind of (a b)
-
-; 3) the kind of $x
+; 1) add: joseph likes chapati
 
 ''',
 r'''; Day 1 key.
-!(get-metatype mango)
-!(get-metatype 5)
-!(get-metatype (a b))
-!(get-metatype $x)
+(likes amina mango)
+!(add-atom &self (likes amina banana))
+!(add-atom &self (likes joseph chapati))
 ''')
 
-day("day2-assert",
-r'''# Day 2 -- assert a type
+day("day2-remove",
+r'''# Day 2 -- remove-atom
 
-A bare line (: mango Fruit) tells the space "mango is a Fruit". It is a
-fact about a type, not a computation. get-type reads the claim back:
-!(get-type mango) answers Fruit.
+remove-atom takes a fact OUT of the space: !(remove-atom &self (color grass
+green)). After it runs, matching for that fact finds nothing, while the
+other facts stay. Removing is how a knowledge base forgets.
 
 ## Your turn
-mango is asserted and queried. Assert and query chapati.
-Then:  python3 tools/check.py week04 --day 2
+Facts given. Write the remove.
+Then:  python3 tools/check.py week05 --day 2
 ''',
 r'''; Day 2.
-(: mango Fruit)
-!(get-type mango)
+(color sky blue)
+(color grass green)
+(color blood red)
 
-; 1) assert chapati is a Food
-
-; 2) ask the type of chapati
+; 1) remove the fact that grass is green
 
 ''',
 r'''; Day 2 key.
-(: mango Fruit)
-(: chapati Food)
+(color sky blue)
+(color grass green)
+(color blood red)
 
-!(get-type mango)
-!(get-type chapati)
+!(remove-atom &self (color grass green))
 ''')
 
-day("day3-arrow",
-r'''# Day 3 -- function types
+day("day3-collapse",
+r'''# Day 3 -- collapse
 
-(-> Number Number) means "takes a Number, returns a Number". Assert it on
-the function NAME: (: double (-> Number Number)). The rule still does the
-work; the type is the contract. get-type double reads the contract back.
+match can answer many times. collapse gathers ALL those answers into ONE
+list atom: (collapse (match ...)) -> (mango banana chapati). Order is not
+guaranteed, so we measure with size-atom, not by reading the list.
 
 ## Your turn
-Assertion, rule, and get-type are given. Ask double of 21.
-Then:  python3 tools/check.py week04 --day 3
+Facts given. Write the all-likes rule and ask it.
+Then:  python3 tools/check.py week05 --day 3
 ''',
 r'''; Day 3.
-(: double (-> Number Number))
-(= (double $x) (* 2 $x))
-!(get-type double)
+(likes amina mango)
+(likes amina banana)
+(likes amina chapati)
 
-; 1) ask double of 21
+; 1) teach all-likes = collapse of the match for amina's foods
+
+; 2) ask all-likes
 
 ''',
 r'''; Day 3 key.
-(: double (-> Number Number))
-(= (double $x) (* 2 $x))
+(likes amina mango)
+(likes amina banana)
+(likes amina chapati)
 
-!(get-type double)
-!(double 21)
+(= (all-likes) (collapse (match &self (likes amina $f) $f)))
+!(all-likes)
 ''')
 
-day("day4-ruletype",
-r'''# Day 4 -- typing a rule
+day("day4-superpose",
+r'''# Day 4 -- superpose
 
-Two inputs, one output: (-> Number Number Number). Assert it on sum, define
-sum, then read its type AND its result AND the kind of the call expression.
-Three different questions about the same little rule.
+superpose is collapse's mirror: it takes ONE list and spreads it into MANY
+answers. (superpose (collapse (match ...))) turns the gathered list back
+into separate answers, so a rule can return each item individually.
 
 ## Your turn
-Assertion, rule, get-type given. Write the other two queries.
-Then:  python3 tools/check.py week04 --day 4
+Facts given. Write the spread rule and ask it.
+Then:  python3 tools/check.py week05 --day 4
 ''',
 r'''; Day 4.
-(: sum (-> Number Number Number))
-(= (sum $x $y) (+ $x $y))
-!(get-type sum)
+(likes amina mango)
+(likes amina banana)
 
-; 1) ask sum of 2 and 3
+; 1) teach spread = superpose of collapse of the match for amina's foods
 
-; 2) the KIND of the expression (sum 2 3)
+; 2) ask spread
 
 ''',
 r'''; Day 4 key.
-(: sum (-> Number Number Number))
-(= (sum $x $y) (+ $x $y))
+(likes amina mango)
+(likes amina banana)
 
-!(get-type sum)
-!(sum 2 3)
-!(get-metatype (sum 2 3))
+(= (spread) (superpose (collapse (match &self (likes amina $f) $f))))
+!(spread)
 ''')
 
-day("day5-typedkb",
-r'''# Day 5 -- mini-project: a typed knowledge base
+day("day5-grow",
+r'''# Day 5 -- mini-project: a knowledge base that grows
 
-Combine types with week 1-2 lookups. Assert types for the pets and for the
-lookup rule, keep the sound facts, then ask: the rule's type, a sound, a
-pet's type, and a pet's kind. Types document; match still reasons.
+Build the family tree AT RUNTIME with add-atom, then reuse week 2's join
+rule to reason over it. The space starts empty; your adds fill it; the
+rule chains what you added. This is a living knowledge base.
 
 ## Your turn
-Everything is given except three queries. Write them.
-Then:  python3 tools/check.py week04 --day 5
+The join rule is given. Write the two adds and the query.
+Then:  python3 tools/check.py week05 --day 5
 ''',
 r'''; Day 5.
-(: rex Dog)
-(: whitie Cat)
-(sound dog woof)
-(sound cat meow)
-(: sound-of (-> Symbol Symbol))
-(= (sound-of $k) (match &self (sound $k $s) $s))
-!(get-type sound-of)
+(= (grandparent-of $c) (match &self (, (parent $a $b) (parent $b $c)) $a))
 
-; 1) what does a dog say? (sound-of)
+; 1) add: tom is parent of bob
 
-; 2) the type of rex
+; 2) add: bob is parent of ann
 
-; 3) the KIND of rex
+; 3) ask grandparent-of ann
 
 ''',
 r'''; Day 5 key.
-(: rex Dog)
-(: whitie Cat)
-(sound dog woof)
-(sound cat meow)
-(: sound-of (-> Symbol Symbol))
-(= (sound-of $k) (match &self (sound $k $s) $s))
+(= (grandparent-of $c) (match &self (, (parent $a $b) (parent $b $c)) $a))
 
-!(get-type sound-of)
-!(sound-of dog)
-!(get-type rex)
-!(get-metatype rex)
+!(add-atom &self (parent tom bob))
+!(add-atom &self (parent bob ann))
+!(grandparent-of ann)
 ''')
 
 day("day6-review",
 r'''# Day 6 -- review
 
-Redo any FAILed day, then write the five queries. Claims and rule given.
+Redo any FAILed day, then this mixed sheet: add two pets, spread them,
+remove one. The grader checks what remains.
 
 ## Your turn
-Then:  python3 tools/check.py week04 --day 6
+Then:  python3 tools/check.py week05 --day 6
 ''',
-r'''; Day 6. Given; write the queries.
-(: mango Fruit)
-(: double (-> Number Number))
-(= (double $x) (* 2 $x))
+r'''; Day 6.
+; 1) add: rex is a dog (pet fact)
 
-; 1) kind of mango
+; 2) add: whitie is a cat (pet fact)
 
-; 2) type of mango
+; 3) teach pets = superpose of collapse of match for pet names
 
-; 3) type of double
+; 4) ask pets
 
-; 4) double of 21
-
-; 5) kind of (a b)
+; 5) remove: whitie is a cat
 
 ''',
 r'''; Day 6 key.
-(: mango Fruit)
-(: double (-> Number Number))
-(= (double $x) (* 2 $x))
-
-!(get-metatype mango)
-!(get-type mango)
-!(get-type double)
-!(double 21)
-!(get-metatype (a b))
+!(add-atom &self (pet rex dog))
+!(add-atom &self (pet whitie cat))
+(= (pets) (superpose (collapse (match &self (pet $p $k) $p))))
+!(pets)
+!(remove-atom &self (pet whitie cat))
 ''')
 
 day("day7-mastery",
 r'''# Day 7 -- mastery check
 
-Everything from week 4, no hints. All green unlocks week 5.
+Grow, measure, shrink, measure again. All green unlocks week 6.
 
 ## Your turn
-Then:  python3 tools/check.py week04 --day 7
+Then:  python3 tools/check.py week05 --day 7
 ''',
-r'''; Day 7. Given; write the six queries.
-(: chapati Food)
-(: sum (-> Number Number Number))
-(= (sum $x $y) (+ $x $y))
+r'''; Day 7.
+; 1) add: amina likes mango
 
-; 1) kind of 7
+; 2) add: amina likes banana
 
-; 2) type of chapati
+; 3) teach count-likes = size-atom of collapse of match for amina's foods
 
-; 3) type of sum
+; 4) ask count-likes
 
-; 4) sum of 4 and 5
+; 5) remove: amina likes banana
 
-; 5) kind of $v
-
-; 6) kind of (sum 4 5)
+; 6) ask count-likes again
 
 ''',
 r'''; Day 7 key.
-(: chapati Food)
-(: sum (-> Number Number Number))
-(= (sum $x $y) (+ $x $y))
-
-!(get-metatype 7)
-!(get-type chapati)
-!(get-type sum)
-!(sum 4 5)
-!(get-metatype $v)
-!(get-metatype (sum 4 5))
+!(add-atom &self (likes amina mango))
+!(add-atom &self (likes amina banana))
+(= (count-likes) (size-atom (collapse (match &self (likes amina $f) $f))))
+!(count-likes)
+!(remove-atom &self (likes amina banana))
+!(count-likes)
 ''')
 
 def main():
@@ -315,11 +363,16 @@ def main():
         p = R / rel; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(c)
     rp = R / "ROADMAP.md"
     if rp.exists():
-        rp.write_text(rp.read_text().replace(
-            "Weeks 1-3 are built.",
-            "Weeks 1-4 are authored; CI proves each key on every push."))
-    print(f"Added {len(F)} files (week 4 + week03 README repair + CI).")
-    print("Prove it:  python3 tools/check.py week03 --solution && python3 tools/check.py week04 --solution")
+        t = rp.read_text()
+        t = t.replace("Weeks 1-4 are authored; CI proves each key on every push.",
+                      "Weeks 1-5 are authored; CI proves each key on every push.")
+        t = t.replace("| 5 | spaces, add/remove atoms, collapse/superpose, imports | grow the space at runtime, organize a program |",
+                      "| 5 | spaces, add/remove atoms, collapse/superpose | grow and shrink the space at runtime |")
+        t = t.replace("| 8 | the standard library, self-testing files | test your own code like the MesTTo corpus |",
+                      "| 8 | the standard library, imports/modules, self-testing files | test your own code like the MesTTo corpus |")
+        rp.write_text(t)
+    print(f"Added {len(F)} files (week 5 + probes_only grader + CI).")
+    print("Prove it:  python3 tools/check.py week05 --solution")
 
 if __name__ == "__main__":
     main()
