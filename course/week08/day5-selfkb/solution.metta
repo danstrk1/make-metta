@@ -1,0 +1,10 @@
+(= (check $a $b) (if (== $a $b) pass (mismatch $a $b)))
+(parent tom bob)
+(parent bob ann)
+(gate h q0)
+(= (grandparent-of $c) (match &self (, (parent $a $b) (parent $b $c)) $a))
+(= (targets $g) (match &self (gate $g $t) $t))
+
+!(check (grandparent-of ann) tom)
+!(check (targets h) q0)
+!(check (qml-bell-00 "bell") 0.5)

@@ -1,0 +1,58 @@
+{
+  "week": "week08",
+  "days": {
+    "day1-check": {
+      "expect": [
+        "pass",
+        "pass",
+        "(mismatch 1 2)"
+      ]
+    },
+    "day2-checkmatch": {
+      "expect": [
+        "pass",
+        "pass"
+      ]
+    },
+    "day3-tour": {
+      "expect": [
+        "pass",
+        "pass",
+        "a",
+        "b"
+      ]
+    },
+    "day4-checkrec": {
+      "expect": [
+        "pass",
+        "pass",
+        "pass"
+      ]
+    },
+    "day5-selfkb": {
+      "expect": [
+        "pass",
+        "pass",
+        "pass"
+      ]
+    },
+    "day6-review": {
+      "expect": [
+        "pass",
+        "pass",
+        "(mismatch 1 2)",
+        "pass"
+      ]
+    },
+    "day7-mastery": {
+      "expect": [
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "a",
+        "b"
+      ]
+    }
+  }
+}
