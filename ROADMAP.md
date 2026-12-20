@@ -2,7 +2,7 @@
 
 One week = 5 learning days + 1 review + 1 mastery check.
 You unlock week N+1 only when week N's mastery check is green.
-Weeks 1-8 are authored; CI proves each key on every push. Depth is four gates, not one cliff.
+Weeks 1-9 are authored; CI proves each key on every push. Depth is four gates, not one cliff.
 
 | Phase | Weeks | Depth milestone |
 | --- | --- | --- |

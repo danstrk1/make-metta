@@ -1,0 +1,17 @@
+; Day 7 key.
+(parent tom bob)
+(parent tom liz)
+(parent bob ann)
+(parent ann kim)
+(likes amina mango)
+(color mango yellow)
+(= (ancestor $a $b) (match &self (parent $a $b) $b))
+(= (ancestor $a $b) (match &self (parent $a $m) (ancestor $m $b)))
+(= (related $a $b) (match &self (parent $a $b) $b))
+(= (related $a $b) (match &self (parent $b $a) $b))
+
+!(match &self (parent $p ann) $p)
+!(match &self (, (parent tom $b) (parent $b $c)) $c)
+!(ancestor bob ann)
+!(related tom $x)
+!(match &self (, (likes $p $f) (color $f yellow)) $p)

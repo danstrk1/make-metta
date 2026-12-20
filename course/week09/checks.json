@@ -1,0 +1,61 @@
+{
+  "week": "week09",
+  "days": {
+    "day1-goals": {
+      "expect": [
+        "bob",
+        "liz",
+        "bob"
+      ]
+    },
+    "day2-and": {
+      "expect": [
+        "(tom ann)",
+        "(bob kim)",
+        "ann"
+      ]
+    },
+    "day3-or": {
+      "expect": [
+        "bob",
+        "liz",
+        "kim",
+        "bob"
+      ]
+    },
+    "day4-ancestor": {
+      "expect": [
+        "ann",
+        "kim",
+        "kim"
+      ]
+    },
+    "day5-deduce": {
+      "expect": [
+        "(amina yellow)",
+        "amina"
+      ]
+    },
+    "day6-review": {
+      "expect": [
+        "bob",
+        "liz",
+        "(tom ann)",
+        "(bob kim)",
+        "kim",
+        "kim",
+        "bob"
+      ]
+    },
+    "day7-mastery": {
+      "expect": [
+        "bob",
+        "ann",
+        "ann",
+        "bob",
+        "liz",
+        "amina"
+      ]
+    }
+  }
+}
