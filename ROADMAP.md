@@ -2,7 +2,7 @@
 
 One week = 5 learning days + 1 review + 1 mastery check.
 You unlock week N+1 only when week N's mastery check is green.
-Weeks 1-6 are authored; CI proves each key on every push. Depth is four gates, not one cliff.
+Weeks 1-7 are authored; CI proves each key on every push. Depth is four gates, not one cliff.
 
 | Phase | Weeks | Depth milestone |
 | --- | --- | --- |
@@ -29,3 +29,7 @@ Weeks 1-6 are authored; CI proves each key on every push. Depth is four gates, n
 After week 12: an OPTIONAL advanced track (PLN, distributed atomspace, MORK,
 performance). It is not part of the core spine. Depth = finishing the spine
 and shipping the capstone, not adding weeks.
+
+Quantum thread (inside the weeks, not beside them): week 7 models circuits
+as knowledge bases and reads Bell probabilities via the bridge; week 10
+plans over circuits; the week-12 capstone may be quantum-flavored.

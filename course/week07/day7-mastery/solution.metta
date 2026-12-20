@@ -1,0 +1,16 @@
+; Day 7 key.
+(gate h q0)
+(gate x q1)
+(gate cx q0 q1)
+(wire q0 q1)
+(wire q1 q2)
+(= (reach $a $b) (match &self (wire $a $b) $b))
+(= (reach $a $b) (match &self (wire $a $m) (reach $m $b)))
+(= (targets $g) (match &self (gate $g $t) $t))
+
+!(match &self (gate cx $a $b) ($a $b))
+!(reach q1 q2)
+!(targets h)
+!(qml-bell-00 bell)
+!(> (qml-bell-00 bell) 0.4)
+!(match &self (gate $g $t) $g)

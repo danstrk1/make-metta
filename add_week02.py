@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""add_week06.py -- Week 6: MeTTa <-> Python interop via a host bridge."""
+"""add_week07.py -- Week 7: knowledge bases + graph walks, quantum-circuit flavored."""
 import json
 from pathlib import Path
 R = Path(__file__).resolve().parent
@@ -9,7 +9,7 @@ F["tools/check.py"] = r'''#!/usr/bin/env python3
 """The grader. Runs your sheet, compares the answers it prints.
 Usage: python3 tools/check.py week01 [--day N] [--solution] [--root PATH]
 Answers compared as a sorted multiset. probes_only days grade space state.
-week06 gets a host-side Python bridge (register_atom + OperationAtom).
+week06/week07 get a host-side Python bridge (register_atom + OperationAtom).
 --solution grades the answer key (CI). It never unlocks your week.
 """
 import argparse, json, sys, time
@@ -20,8 +20,8 @@ def flat(m, src):
     return sorted(str(a) for interp in out for a in interp)
 
 def bridge(m, week):
+    from hyperon import OperationAtom
     if week == "week06":
-        from hyperon import OperationAtom
         m.register_atom("py-inc", OperationAtom("py-inc", lambda x: x + 1))
         m.register_atom("py-add", OperationAtom("py-add", lambda a, b: a + b))
         m.register_atom("py-square", OperationAtom("py-square", lambda x: x * x))
@@ -31,6 +31,9 @@ def bridge(m, week):
                 a, b = b, a + b
             return a
         m.register_atom("py-fib", OperationAtom("py-fib", _fib))
+    if week == "week07":
+        # Bell circuit (H q0; CNOT q0->q1): P(00) = 0.5. Stand-in for OpenQML.
+        m.register_atom("qml-bell-00", OperationAtom("qml-bell-00", lambda name: 0.5))
 
 def main():
     ap = argparse.ArgumentParser()
@@ -119,229 +122,304 @@ jobs:
       - run: python3 tools/check.py week04 --solution
       - run: python3 tools/check.py week05 --solution
       - run: python3 tools/check.py week06 --solution
+      - run: python3 tools/check.py week07 --solution
       - run: python3 tools/prove_checker.py
 '''
 
-F["course/week06/README.md"] = r'''# Week 6 -- MeTTa meets Python
+F["course/week07/README.md"] = r'''# Week 7 -- Knowledge bases and graph walks (a quantum circuit)
 
-The host registers Python functions as atoms (py-inc, py-add, py-square,
-py-fib). MeTTa calls them like any rule: !(py-inc 41). This is the bridge
-that will later let MeTTa orchestrate real libraries (e.g. OpenQML).
+A knowledge base is facts + the rules that read them. This week the knowledge
+base IS a quantum circuit: gates and qubits as facts, wires as edges. You
+walk the circuit graph, compute reachability recursively, and read a Bell
+probability through the week-6 bridge. Quantum lives inside the week.
 
 | Day | Idea | Sheet |
 | --- | --- | --- |
-| 1 | call Python from MeTTa | day1-call |
-| 2 | nest Python calls | day2-nest |
-| 3 | MeTTa rules over Python results | day3-rule |
-| 4 | Python recursion, exposed | day4-pyfib |
-| 5 | mini-project: a MeTTa->Python pipeline | day5-pipeline |
+| 1 | a circuit as facts: qubits, gates | day1-circuitkb |
+| 2 | wires as edges: 1-hop and 2-hop walks | day2-walk |
+| 3 | reachability: a recursive walk | day3-reach |
+| 4 | rules that read the circuit | day4-read |
+| 5 | mini-project: entangled pair + Bell probability | day5-bell |
 | 6 | review | day6-review |
-| 7 | mastery check (unlocks week 7) | day7-mastery |
+| 7 | mastery check (unlocks week 8) | day7-mastery |
 
-Check one day:  python3 tools/check.py week06 --day 3
-Check the week: python3 tools/check.py week06
+Check one day:  python3 tools/check.py week07 --day 3
+Check the week: python3 tools/check.py week07
 '''
 
-F["course/week06/checks.json"] = json.dumps({
-    "week": "week06",
+F["course/week07/checks.json"] = json.dumps({
+    "week": "week07",
     "days": {
-        "day1-call":     {"expect": ["42","5"]},
-        "day2-nest":     {"expect": ["81","4"]},
-        "day3-rule":     {"expect": ["12","20"]},
-        "day4-pyfib":    {"expect": ["55","1"]},
-        "day5-pipeline": {"expect": ["10","17","13"]},
-        "day6-review":   {"expect": ["10","9","36","6","8"]},
-        "day7-mastery":  {"expect": ["42","42","144","26","13","30"]},
+        "day1-circuitkb": {"expect": ["q0","(q0 q1)","q0","q1"]},
+        "day2-walk":      {"expect": ["q1","(q0 q2)"]},
+        "day3-reach":     {"expect": ["q2","q1","q2"]},
+        "day4-read":      {"expect": ["q0","q1","h","x"]},
+        "day5-bell":      {"expect": ["(q0 q1)","0.5","True"]},
+        "day6-review":    {"expect": ["q0","q2","q1","q0","q1"]},
+        "day7-mastery":   {"expect": ["(q0 q1)","q2","q0","0.5","True","h","x"]},
     }
 }, indent=2) + "\n"
 
 def day(folder, readme, ex, sol):
-    b = f"course/week06/{folder}/"
+    b = f"course/week07/{folder}/"
     F[b+"README.md"] = readme; F[b+"exercise.metta"] = ex; F[b+"solution.metta"] = sol
 
-day("day1-call",
-r'''# Day 1 -- call Python
+day("day1-circuitkb",
+r'''# Day 1 -- a circuit as facts
 
-The host has registered py-inc (x+1) and py-add (a+b). Call them with !:
-!(py-inc 41) answers 42. MeTTa asks; Python computes.
+Store the circuit in the space: (qubit q0), (gate h q0), (gate cx q0 q1).
+match reads it back. A 2-qubit gate like cx has two target holes.
 
 ## Your turn
-First call given. Write the second.
-Then:  python3 tools/check.py week06 --day 1
+Facts given. Write the three queries.
+Then:  python3 tools/check.py week07 --day 1
 ''',
 r'''; Day 1.
-!(py-inc 41)
+(qubit q0)
+(qubit q1)
+(gate h q0)
+(gate cx q0 q1)
 
-; 1) ask py-add of 2 and 3
+; 1) which qubit does h act on?
+
+; 2) the pair cx acts on: (gate cx $a $b) answer ($a $b)
+
+; 3) every qubit
 
 ''',
 r'''; Day 1 key.
-!(py-inc 41)
-!(py-add 2 3)
+(qubit q0)
+(qubit q1)
+(gate h q0)
+(gate cx q0 q1)
+
+!(match &self (gate h $q) $q)
+!(match &self (gate cx $a $b) ($a $b))
+!(match &self (qubit $q) $q)
 ''')
 
-day("day2-nest",
-r'''# Day 2 -- nest Python calls
+day("day2-walk",
+r'''# Day 2 -- wires as edges
 
-Python calls nest like any MeTTa expression: !(py-inc (py-add 1 2))
-computes 1+2=3 then +1=4. py-square squares its argument.
+(wire q0 q1) is a directed edge. A 1-hop walk matches one wire; a 2-hop
+walk joins two wires sharing a middle qubit: (, (wire $a $b) (wire $b $c)).
 
 ## Your turn
-Write both queries.
-Then:  python3 tools/check.py week06 --day 2
+Wires given. Write the two walks.
+Then:  python3 tools/check.py week07 --day 2
 ''',
 r'''; Day 2.
-; 1) py-square of 9
+(wire q0 q1)
+(wire q1 q2)
 
-; 2) py-inc of (py-add 1 2)
+; 1) where does q0 wire to? (1-hop)
+
+; 2) every 2-hop pair ($a $c)
 
 ''',
 r'''; Day 2 key.
-!(py-square 9)
-!(py-inc (py-add 1 2))
+(wire q0 q1)
+(wire q1 q2)
+
+!(match &self (wire q0 $x) $x)
+!(match &self (, (wire $a $b) (wire $b $c)) ($a $c))
 ''')
 
-day("day3-rule",
-r'''# Day 3 -- MeTTa rules over Python results
+day("day3-reach",
+r'''# Day 3 -- reachability, recursively
 
-A MeTTa rule can call Python in its body: triple-plus squares x (Python)
-then adds x (Python). The rule is MeTTa; the arithmetic is Python.
+reach has two rules: one wire hop, or one wire hop then reach again. The
+second rule's body calls reach, so the walk recurses to any depth.
 
 ## Your turn
-Write the rule and both queries.
-Then:  python3 tools/check.py week06 --day 3
+Wires and the first reach rule are given. Write the recursive rule + queries.
+Then:  python3 tools/check.py week07 --day 3
 ''',
 r'''; Day 3.
-; 1) teach triple-plus $x = py-add (py-square $x) $x
+(wire q0 q1)
+(wire q1 q2)
+(= (reach $a $b) (match &self (wire $a $b) $b))
 
-; 2) ask triple-plus of 3
+; 1) recursive reach: one wire to $m, then (reach $m $b)
 
-; 3) ask triple-plus of 4
+; 2) ask reach q0 q2
+
+; 3) ask reach q0 q1
+
+; 4) ask reach q1 q2
 
 ''',
 r'''; Day 3 key.
-(= (triple-plus $x) (py-add (py-square $x) $x))
+(wire q0 q1)
+(wire q1 q2)
+(= (reach $a $b) (match &self (wire $a $b) $b))
+(= (reach $a $b) (match &self (wire $a $m) (reach $m $b)))
 
-!(triple-plus 3)
-!(triple-plus 4)
+!(reach q0 q2)
+!(reach q0 q1)
+!(reach q1 q2)
 ''')
 
-day("day4-pyfib",
-r'''# Day 4 -- Python recursion, exposed
+day("day4-read",
+r'''# Day 4 -- rules that read the circuit
 
-py-fib is an iterative Python fibonacci registered as an atom. Compare it
-with your MeTTa fib from week 3: same answers, different engine.
+targets returns the qubit a single-qubit gate acts on. A match over gate
+names lists the gates. Rules turn raw facts into answers about the circuit.
 
 ## Your turn
-Write both queries.
-Then:  python3 tools/check.py week06 --day 4
+Facts given. Write targets and the three queries.
+Then:  python3 tools/check.py week07 --day 4
 ''',
 r'''; Day 4.
-; 1) py-fib of 10
+(gate h q0)
+(gate x q1)
 
-; 2) py-fib of 1
+; 1) teach targets $g = match (gate $g $t) answer $t
+
+; 2) ask targets h
+
+; 3) ask targets x
+
+; 4) list every single-qubit gate name
 
 ''',
 r'''; Day 4 key.
-!(py-fib 10)
-!(py-fib 1)
+(gate h q0)
+(gate x q1)
+(= (targets $g) (match &self (gate $g $t) $t))
+
+!(targets h)
+!(targets x)
+!(match &self (gate $g $t) $g)
 ''')
 
-day("day5-pipeline",
-r'''# Day 5 -- mini-project: a pipeline
+day("day5-bell",
+r'''# Day 5 -- mini-project: entangled pair + Bell probability
 
-pipeline squares then increments, all in Python, wrapped by one MeTTa
-rule. Then add two squares directly. MeTTa orchestrates; Python executes.
+The circuit (h q0; cx q0 q1) is a Bell pair. entangled-pair reads the cx
+targets from the KB; qml-bell-00 (week-6 bridge) returns P(00)=0.5. MeTTa
+reasons over the quantum result: is it above 0.4?
 
 ## Your turn
-Write the rule and the three queries.
-Then:  python3 tools/check.py week06 --day 5
+Facts given. Write entangled-pair and the three queries.
+Then:  python3 tools/check.py week07 --day 5
 ''',
 r'''; Day 5.
-; 1) teach pipeline $x = py-inc (py-square $x)
+(gate h q0)
+(gate cx q0 q1)
 
-; 2) ask pipeline of 3
+; 1) teach entangled-pair = match (gate cx $a $b) answer ($a $b)
 
-; 3) ask pipeline of 4
+; 2) ask entangled-pair
 
-; 4) py-add of (py-square 2) and (py-square 3)
+; 3) ask qml-bell-00 of bell
+
+; 4) is (qml-bell-00 bell) greater than 0.4?
 
 ''',
 r'''; Day 5 key.
-(= (pipeline $x) (py-inc (py-square $x)))
+(gate h q0)
+(gate cx q0 q1)
+(= (entangled-pair) (match &self (gate cx $a $b) ($a $b)))
 
-!(pipeline 3)
-!(pipeline 4)
-!(py-add (py-square 2) (py-square 3))
+!(entangled-pair)
+!(qml-bell-00 bell)
+!(> (qml-bell-00 bell) 0.4)
 ''')
 
 day("day6-review",
 r'''# Day 6 -- review
 
-Mixed Python calls and one MeTTa rule. No hints.
+Mixed: read a gate, walk two hops, read a target, list qubits. No hints.
 
 ## Your turn
-Then:  python3 tools/check.py week06 --day 6
+Then:  python3 tools/check.py week07 --day 6
 ''',
 r'''; Day 6.
-(= (triple-plus $x) (py-add (py-square $x) $x))
+(qubit q0)
+(qubit q1)
+(gate h q0)
+(gate x q1)
+(wire q0 q1)
+(wire q1 q2)
+(= (reach $a $b) (match &self (wire $a $b) $b))
+(= (reach $a $b) (match &self (wire $a $m) (reach $m $b)))
+(= (targets $g) (match &self (gate $g $t) $t))
 
-; 1) py-inc of 9
+; 1) which qubit does h act on?
 
-; 2) py-add of 4 and 5
+; 2) reach q0 q2
 
-; 3) py-square of 6
+; 3) targets x
 
-; 4) triple-plus of 2
-
-; 5) py-fib of 6
+; 4) every qubit
 
 ''',
 r'''; Day 6 key.
-(= (triple-plus $x) (py-add (py-square $x) $x))
+(qubit q0)
+(qubit q1)
+(gate h q0)
+(gate x q1)
+(wire q0 q1)
+(wire q1 q2)
+(= (reach $a $b) (match &self (wire $a $b) $b))
+(= (reach $a $b) (match &self (wire $a $m) (reach $m $b)))
+(= (targets $g) (match &self (gate $g $t) $t))
 
-!(py-inc 9)
-!(py-add 4 5)
-!(py-square 6)
-!(triple-plus 2)
-!(py-fib 6)
+!(match &self (gate h $q) $q)
+!(reach q0 q2)
+!(targets x)
+!(match &self (qubit $q) $q)
 ''')
 
 day("day7-mastery",
 r'''# Day 7 -- mastery check
 
-Everything from week 6. All green unlocks week 7.
+Read the cx pair, walk, read a target, get the Bell probability, test it,
+list gate names. All green unlocks week 8.
 
 ## Your turn
-Then:  python3 tools/check.py week06 --day 7
+Then:  python3 tools/check.py week07 --day 7
 ''',
 r'''; Day 7.
-(= (triple-plus $x) (py-add (py-square $x) $x))
-(= (pipeline $x) (py-inc (py-square $x)))
+(gate h q0)
+(gate x q1)
+(gate cx q0 q1)
+(wire q0 q1)
+(wire q1 q2)
+(= (reach $a $b) (match &self (wire $a $b) $b))
+(= (reach $a $b) (match &self (wire $a $m) (reach $m $b)))
+(= (targets $g) (match &self (gate $g $t) $t))
 
-; 1) py-inc of 41
+; 1) the cx pair ($a $b)
 
-; 2) py-add of 19 and 23
+; 2) reach q1 q2
 
-; 3) py-square of 12
+; 3) targets h
 
-; 4) pipeline of 5
+; 4) qml-bell-00 of bell
 
-; 5) py-fib of 7
+; 5) is it > 0.4?
 
-; 6) triple-plus of 5
+; 6) every single-qubit gate name
 
 ''',
 r'''; Day 7 key.
-(= (triple-plus $x) (py-add (py-square $x) $x))
-(= (pipeline $x) (py-inc (py-square $x)))
+(gate h q0)
+(gate x q1)
+(gate cx q0 q1)
+(wire q0 q1)
+(wire q1 q2)
+(= (reach $a $b) (match &self (wire $a $b) $b))
+(= (reach $a $b) (match &self (wire $a $m) (reach $m $b)))
+(= (targets $g) (match &self (gate $g $t) $t))
 
-!(py-inc 41)
-!(py-add 19 23)
-!(py-square 12)
-!(pipeline 5)
-!(py-fib 7)
-!(triple-plus 5)
+!(match &self (gate cx $a $b) ($a $b))
+!(reach q1 q2)
+!(targets h)
+!(qml-bell-00 bell)
+!(> (qml-bell-00 bell) 0.4)
+!(match &self (gate $g $t) $g)
 ''')
 
 def main():
@@ -349,11 +427,16 @@ def main():
         p = R / rel; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(c)
     rp = R / "ROADMAP.md"
     if rp.exists():
-        rp.write_text(rp.read_text().replace(
-            "Weeks 1-5 are authored; CI proves each key on every push.",
-            "Weeks 1-6 are authored; CI proves each key on every push."))
-    print(f"Added {len(F)} files (week 6 + bridge + CI).")
-    print("Prove it:  python3 tools/check.py week06 --solution")
+        t = rp.read_text()
+        t = t.replace("Weeks 1-6 are authored; CI proves each key on every push.",
+                      "Weeks 1-7 are authored; CI proves each key on every push.")
+        if "Quantum thread" not in t:
+            t += ("\nQuantum thread (inside the weeks, not beside them): week 7 models circuits\n"
+                  "as knowledge bases and reads Bell probabilities via the bridge; week 10\n"
+                  "plans over circuits; the week-12 capstone may be quantum-flavored.\n")
+        rp.write_text(t)
+    print(f"Added {len(F)} files (week 7 + bridge + CI + quantum thread).")
+    print("Prove it:  python3 tools/check.py week07 --solution")
 
 if __name__ == "__main__":
     main()

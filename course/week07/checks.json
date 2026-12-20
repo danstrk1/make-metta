@@ -1,0 +1,61 @@
+{
+  "week": "week07",
+  "days": {
+    "day1-circuitkb": {
+      "expect": [
+        "q0",
+        "(q0 q1)",
+        "q0",
+        "q1"
+      ]
+    },
+    "day2-walk": {
+      "expect": [
+        "q1",
+        "(q0 q2)"
+      ]
+    },
+    "day3-reach": {
+      "expect": [
+        "q2",
+        "q1",
+        "q2"
+      ]
+    },
+    "day4-read": {
+      "expect": [
+        "q0",
+        "q1",
+        "h",
+        "x"
+      ]
+    },
+    "day5-bell": {
+      "expect": [
+        "(q0 q1)",
+        "0.5",
+        "True"
+      ]
+    },
+    "day6-review": {
+      "expect": [
+        "q0",
+        "q2",
+        "q1",
+        "q0",
+        "q1"
+      ]
+    },
+    "day7-mastery": {
+      "expect": [
+        "(q0 q1)",
+        "q2",
+        "q0",
+        "0.5",
+        "True",
+        "h",
+        "x"
+      ]
+    }
+  }
+}
