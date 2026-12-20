@@ -1,0 +1,15 @@
+; Day 7 key.
+(likes joseph chapati)
+(= (mood) happy)
+(= (mood) tired)
+(= (next $n) (+ $n 1))
+(parent tom bob)
+(parent bob ann)
+(parent ann kim)
+(= (grandparent-of $c) (match &self (, (parent $a $b) (parent $b $c)) $a))
+
+!(match &self (likes joseph $f) $f)
+!(mood)
+!(match &self (, (parent $a $b) (parent $b $c)) ($a $c))
+!(grandparent-of kim)
+!(next 9)

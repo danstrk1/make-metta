@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The grader. Runs your sheet, compares the answers it prints.
 Usage: python3 tools/check.py week01 [--day N] [--solution] [--root PATH]
-Answers are compared as a sorted multiset: order does not matter in week 1.
+Answers are compared as a sorted multiset: order does not matter.
 --solution grades the answer key (CI does this). It never unlocks your week.
 """
 import argparse, json, sys, time
@@ -29,11 +29,12 @@ def main():
     progress_path = root / "progress.json"
     progress = json.loads(progress_path.read_text()) if progress_path.exists() else {}
 
-    # Mastery gate: later weeks need week01 day7 green. The rule lives in code.
-    if args.week != "week01":
-        ok = progress.get("week01", {}).get("day7-mastery") == "pass"
+    # Mastery gate for LEARNERS only. CI (--solution) bypasses it.
+    if args.week != "week01" and not args.solution:
+        prev = "week%02d" % (int(args.week[4:]) - 1)
+        ok = progress.get(prev, {}).get("day7-mastery") == "pass"
         if not ok:
-            print("LOCKED: pass week01 day7-mastery first. That is the Kumon contract.")
+            print(f"LOCKED: pass {prev} day7-mastery first. That is the Kumon contract.")
             sys.exit(2)
 
     selected = [days[args.day - 1]] if args.day else days
@@ -71,7 +72,7 @@ def main():
         print("\nFix your sheet and run me again. Repeating until right is the method.")
         sys.exit(1)
     if not args.day and not args.solution and "day7-mastery" in selected:
-        print("\nWEEK 1 COMPLETE. Week 2 is unlocked when it exists. Well done.")
+        print(f"\n{args.week.upper()} COMPLETE. Next week unlocks when it exists. Well done.")
 
 if __name__ == "__main__":
     main()

@@ -1,0 +1,63 @@
+{
+  "week": "week02",
+  "days": {
+    "day1-many": {
+      "expect": [
+        "mango",
+        "banana",
+        "chapati",
+        "amina",
+        "joseph"
+      ]
+    },
+    "day2-rules": {
+      "expect": [
+        "happy",
+        "tired",
+        "5"
+      ]
+    },
+    "day3-join": {
+      "expect": [
+        "(tom ann)",
+        "(bob kim)",
+        "bob"
+      ]
+    },
+    "day4-joinrule": {
+      "expect": [
+        "(tom ann)",
+        "(bob kim)",
+        "bob"
+      ]
+    },
+    "day5-family": {
+      "expect": [
+        "(tom kim)",
+        "bob"
+      ]
+    },
+    "day6-review": {
+      "expect": [
+        "mango",
+        "banana",
+        "chapati",
+        "happy",
+        "tired",
+        "(tom ann)",
+        "(bob kim)"
+      ]
+    },
+    "day7-mastery": {
+      "expect": [
+        "chapati",
+        "happy",
+        "tired",
+        "(tom ann)",
+        "(bob kim)",
+        "bob",
+        "10"
+      ]
+    }
+  }
+}

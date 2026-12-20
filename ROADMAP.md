@@ -2,7 +2,7 @@
 
 One week = 5 learning days + 1 review day + 1 mastery check.
 You unlock week N+1 only when week N's mastery check is green.
-Week 1 is built. The rest are promises with dates TBD -- we build them
+Weeks 1-2 are built. The rest are promises with dates TBD -- we build them
 one at a time, the same way: lesson, sheet, checker, planted-bug proof.
 
 | Week | You learn | You can then |
