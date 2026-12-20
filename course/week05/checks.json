@@ -40,30 +40,31 @@
         }
       ]
     },
-    "day3-collapse": {
+    "day3-superpose": {
       "probes_only": true,
       "probes": [
         {
-          "q": "!(size-atom (all-likes))",
-          "expect": [
-            "3"
-          ]
-        },
-        {
-          "q": "!(match &self (likes amina $f) $f)",
+          "q": "!(spread)",
           "expect": [
             "banana",
-            "chapati",
             "mango"
           ]
         }
       ]
     },
-    "day4-superpose": {
+    "day4-many": {
       "probes_only": true,
       "probes": [
         {
-          "q": "!(spread)",
+          "q": "!(foods)",
+          "expect": [
+            "banana",
+            "chapati",
+            "mango"
+          ]
+        },
+        {
+          "q": "!(spread-list)",
           "expect": [
             "banana",
             "mango"
@@ -98,9 +99,9 @@
           ]
         },
         {
-          "q": "!(size-atom (collapse (match &self (pet $p $k) $p)))",
+          "q": "!(pet-names)",
           "expect": [
-            "1"
+            "rex"
           ]
         }
       ]
@@ -109,13 +110,13 @@
       "probes_only": true,
       "probes": [
         {
-          "q": "!(count-likes)",
+          "q": "!(amina-foods)",
           "expect": [
-            "1"
+            "mango"
           ]
         },
         {
-          "q": "!(match &self (likes amina $f) $f)",
+          "q": "!(superpose (mango))",
           "expect": [
             "mango"
           ]

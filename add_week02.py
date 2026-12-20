@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""add_week05.py -- Week 5: spaces, add/remove, collapse, superpose.
-Adds probes_only grading (checks observable space state, not return shapes)."""
+"""add_week06.py -- Week 6: MeTTa <-> Python interop via a host bridge."""
 import json
 from pathlib import Path
 R = Path(__file__).resolve().parent
@@ -9,8 +8,8 @@ F = {}
 F["tools/check.py"] = r'''#!/usr/bin/env python3
 """The grader. Runs your sheet, compares the answers it prints.
 Usage: python3 tools/check.py week01 [--day N] [--solution] [--root PATH]
-Answers compared as a sorted multiset. probes_only days ignore the sheet's
-direct output and grade observable space state via probes instead.
+Answers compared as a sorted multiset. probes_only days grade space state.
+week06 gets a host-side Python bridge (register_atom + OperationAtom).
 --solution grades the answer key (CI). It never unlocks your week.
 """
 import argparse, json, sys, time
@@ -19,6 +18,19 @@ from pathlib import Path
 def flat(m, src):
     out = m.run(src)
     return sorted(str(a) for interp in out for a in interp)
+
+def bridge(m, week):
+    if week == "week06":
+        from hyperon import OperationAtom
+        m.register_atom("py-inc", OperationAtom("py-inc", lambda x: x + 1))
+        m.register_atom("py-add", OperationAtom("py-add", lambda a, b: a + b))
+        m.register_atom("py-square", OperationAtom("py-square", lambda x: x * x))
+        def _fib(n):
+            a, b = 0, 1
+            for _ in range(int(n)):
+                a, b = b, a + b
+            return a
+        m.register_atom("py-fib", OperationAtom("py-fib", _fib))
 
 def main():
     ap = argparse.ArgumentParser()
@@ -53,6 +65,7 @@ def main():
         fname = "solution.metta" if args.solution else "exercise.metta"
         src = (wdir / day / fname).read_text()
         m = MeTTa()
+        bridge(m, args.week)
         got = flat(m, src)
         problems = []
         if not spec.get("probes_only"):
@@ -105,257 +118,230 @@ jobs:
       - run: python3 tools/check.py week03 --solution
       - run: python3 tools/check.py week04 --solution
       - run: python3 tools/check.py week05 --solution
+      - run: python3 tools/check.py week06 --solution
       - run: python3 tools/prove_checker.py
 '''
 
-F["course/week05/README.md"] = r'''# Week 5 -- A space you can change
+F["course/week06/README.md"] = r'''# Week 6 -- MeTTa meets Python
 
-&self is a space: a bag of atoms you can grow and shrink at runtime.
-add-atom puts a fact in; remove-atom takes one out; collapse gathers many
-answers into one list; superpose spreads a list back into many answers.
-This week the grader checks what the space HOLDS after your changes.
+The host registers Python functions as atoms (py-inc, py-add, py-square,
+py-fib). MeTTa calls them like any rule: !(py-inc 41). This is the bridge
+that will later let MeTTa orchestrate real libraries (e.g. OpenQML).
 
 | Day | Idea | Sheet |
 | --- | --- | --- |
-| 1 | add-atom: grow the space | day1-add |
-| 2 | remove-atom: shrink the space | day2-remove |
-| 3 | collapse: many answers -> one list | day3-collapse |
-| 4 | superpose: one list -> many answers | day4-superpose |
-| 5 | mini-project: a knowledge base that grows | day5-grow |
+| 1 | call Python from MeTTa | day1-call |
+| 2 | nest Python calls | day2-nest |
+| 3 | MeTTa rules over Python results | day3-rule |
+| 4 | Python recursion, exposed | day4-pyfib |
+| 5 | mini-project: a MeTTa->Python pipeline | day5-pipeline |
 | 6 | review | day6-review |
-| 7 | mastery check (unlocks week 6) | day7-mastery |
+| 7 | mastery check (unlocks week 7) | day7-mastery |
 
-Check one day:  python3 tools/check.py week05 --day 3
-Check the week: python3 tools/check.py week05
+Check one day:  python3 tools/check.py week06 --day 3
+Check the week: python3 tools/check.py week06
 '''
 
-F["course/week05/checks.json"] = json.dumps({
-    "week": "week05",
+F["course/week06/checks.json"] = json.dumps({
+    "week": "week06",
     "days": {
-        "day1-add": {"probes_only": True, "probes": [
-            {"q": "!(match &self (likes amina $f) $f)", "expect": ["banana","mango"]},
-            {"q": "!(match &self (likes joseph $f) $f)", "expect": ["chapati"]}]},
-        "day2-remove": {"probes_only": True, "probes": [
-            {"q": "!(match &self (color grass $c) $c)", "expect": []},
-            {"q": "!(match &self (color sky $c) $c)", "expect": ["blue"]},
-            {"q": "!(match &self (color $t red) $t)", "expect": ["blood"]}]},
-        "day3-collapse": {"probes_only": True, "probes": [
-            {"q": "!(size-atom (all-likes))", "expect": ["3"]},
-            {"q": "!(match &self (likes amina $f) $f)", "expect": ["banana","chapati","mango"]}]},
-        "day4-superpose": {"probes_only": True, "probes": [
-            {"q": "!(spread)", "expect": ["banana","mango"]}]},
-        "day5-grow": {"probes_only": True, "probes": [
-            {"q": "!(grandparent-of ann)", "expect": ["tom"]},
-            {"q": "!(match &self (parent tom $x) $x)", "expect": ["bob"]}]},
-        "day6-review": {"probes_only": True, "probes": [
-            {"q": "!(match &self (pet $p $k) $p)", "expect": ["rex"]},
-            {"q": "!(size-atom (collapse (match &self (pet $p $k) $p)))", "expect": ["1"]}]},
-        "day7-mastery": {"probes_only": True, "probes": [
-            {"q": "!(count-likes)", "expect": ["1"]},
-            {"q": "!(match &self (likes amina $f) $f)", "expect": ["mango"]}]},
+        "day1-call":     {"expect": ["42","5"]},
+        "day2-nest":     {"expect": ["81","4"]},
+        "day3-rule":     {"expect": ["12","20"]},
+        "day4-pyfib":    {"expect": ["55","1"]},
+        "day5-pipeline": {"expect": ["10","17","13"]},
+        "day6-review":   {"expect": ["10","9","36","6","8"]},
+        "day7-mastery":  {"expect": ["42","42","144","26","13","30"]},
     }
 }, indent=2) + "\n"
 
 def day(folder, readme, ex, sol):
-    b = f"course/week05/{folder}/"
+    b = f"course/week06/{folder}/"
     F[b+"README.md"] = readme; F[b+"exercise.metta"] = ex; F[b+"solution.metta"] = sol
 
-day("day1-add",
-r'''# Day 1 -- add-atom
+day("day1-call",
+r'''# Day 1 -- call Python
 
-A bare (likes amina mango) adds a fact when the file loads. add-atom adds
-one at RUNTIME, from inside a computation: !(add-atom &self (likes amina
-banana)). After it runs, the space really holds the new fact.
+The host has registered py-inc (x+1) and py-add (a+b). Call them with !:
+!(py-inc 41) answers 42. MeTTa asks; Python computes.
 
 ## Your turn
-One add is given. Write the second.
-Then:  python3 tools/check.py week05 --day 1
+First call given. Write the second.
+Then:  python3 tools/check.py week06 --day 1
 ''',
 r'''; Day 1.
-(likes amina mango)
-!(add-atom &self (likes amina banana))
+!(py-inc 41)
 
-; 1) add: joseph likes chapati
+; 1) ask py-add of 2 and 3
 
 ''',
 r'''; Day 1 key.
-(likes amina mango)
-!(add-atom &self (likes amina banana))
-!(add-atom &self (likes joseph chapati))
+!(py-inc 41)
+!(py-add 2 3)
 ''')
 
-day("day2-remove",
-r'''# Day 2 -- remove-atom
+day("day2-nest",
+r'''# Day 2 -- nest Python calls
 
-remove-atom takes a fact OUT of the space: !(remove-atom &self (color grass
-green)). After it runs, matching for that fact finds nothing, while the
-other facts stay. Removing is how a knowledge base forgets.
+Python calls nest like any MeTTa expression: !(py-inc (py-add 1 2))
+computes 1+2=3 then +1=4. py-square squares its argument.
 
 ## Your turn
-Facts given. Write the remove.
-Then:  python3 tools/check.py week05 --day 2
+Write both queries.
+Then:  python3 tools/check.py week06 --day 2
 ''',
 r'''; Day 2.
-(color sky blue)
-(color grass green)
-(color blood red)
+; 1) py-square of 9
 
-; 1) remove the fact that grass is green
+; 2) py-inc of (py-add 1 2)
 
 ''',
 r'''; Day 2 key.
-(color sky blue)
-(color grass green)
-(color blood red)
-
-!(remove-atom &self (color grass green))
+!(py-square 9)
+!(py-inc (py-add 1 2))
 ''')
 
-day("day3-collapse",
-r'''# Day 3 -- collapse
+day("day3-rule",
+r'''# Day 3 -- MeTTa rules over Python results
 
-match can answer many times. collapse gathers ALL those answers into ONE
-list atom: (collapse (match ...)) -> (mango banana chapati). Order is not
-guaranteed, so we measure with size-atom, not by reading the list.
+A MeTTa rule can call Python in its body: triple-plus squares x (Python)
+then adds x (Python). The rule is MeTTa; the arithmetic is Python.
 
 ## Your turn
-Facts given. Write the all-likes rule and ask it.
-Then:  python3 tools/check.py week05 --day 3
+Write the rule and both queries.
+Then:  python3 tools/check.py week06 --day 3
 ''',
 r'''; Day 3.
-(likes amina mango)
-(likes amina banana)
-(likes amina chapati)
+; 1) teach triple-plus $x = py-add (py-square $x) $x
 
-; 1) teach all-likes = collapse of the match for amina's foods
+; 2) ask triple-plus of 3
 
-; 2) ask all-likes
+; 3) ask triple-plus of 4
 
 ''',
 r'''; Day 3 key.
-(likes amina mango)
-(likes amina banana)
-(likes amina chapati)
+(= (triple-plus $x) (py-add (py-square $x) $x))
 
-(= (all-likes) (collapse (match &self (likes amina $f) $f)))
-!(all-likes)
+!(triple-plus 3)
+!(triple-plus 4)
 ''')
 
-day("day4-superpose",
-r'''# Day 4 -- superpose
+day("day4-pyfib",
+r'''# Day 4 -- Python recursion, exposed
 
-superpose is collapse's mirror: it takes ONE list and spreads it into MANY
-answers. (superpose (collapse (match ...))) turns the gathered list back
-into separate answers, so a rule can return each item individually.
+py-fib is an iterative Python fibonacci registered as an atom. Compare it
+with your MeTTa fib from week 3: same answers, different engine.
 
 ## Your turn
-Facts given. Write the spread rule and ask it.
-Then:  python3 tools/check.py week05 --day 4
+Write both queries.
+Then:  python3 tools/check.py week06 --day 4
 ''',
 r'''; Day 4.
-(likes amina mango)
-(likes amina banana)
+; 1) py-fib of 10
 
-; 1) teach spread = superpose of collapse of the match for amina's foods
-
-; 2) ask spread
+; 2) py-fib of 1
 
 ''',
 r'''; Day 4 key.
-(likes amina mango)
-(likes amina banana)
-
-(= (spread) (superpose (collapse (match &self (likes amina $f) $f))))
-!(spread)
+!(py-fib 10)
+!(py-fib 1)
 ''')
 
-day("day5-grow",
-r'''# Day 5 -- mini-project: a knowledge base that grows
+day("day5-pipeline",
+r'''# Day 5 -- mini-project: a pipeline
 
-Build the family tree AT RUNTIME with add-atom, then reuse week 2's join
-rule to reason over it. The space starts empty; your adds fill it; the
-rule chains what you added. This is a living knowledge base.
+pipeline squares then increments, all in Python, wrapped by one MeTTa
+rule. Then add two squares directly. MeTTa orchestrates; Python executes.
 
 ## Your turn
-The join rule is given. Write the two adds and the query.
-Then:  python3 tools/check.py week05 --day 5
+Write the rule and the three queries.
+Then:  python3 tools/check.py week06 --day 5
 ''',
 r'''; Day 5.
-(= (grandparent-of $c) (match &self (, (parent $a $b) (parent $b $c)) $a))
+; 1) teach pipeline $x = py-inc (py-square $x)
 
-; 1) add: tom is parent of bob
+; 2) ask pipeline of 3
 
-; 2) add: bob is parent of ann
+; 3) ask pipeline of 4
 
-; 3) ask grandparent-of ann
+; 4) py-add of (py-square 2) and (py-square 3)
 
 ''',
 r'''; Day 5 key.
-(= (grandparent-of $c) (match &self (, (parent $a $b) (parent $b $c)) $a))
+(= (pipeline $x) (py-inc (py-square $x)))
 
-!(add-atom &self (parent tom bob))
-!(add-atom &self (parent bob ann))
-!(grandparent-of ann)
+!(pipeline 3)
+!(pipeline 4)
+!(py-add (py-square 2) (py-square 3))
 ''')
 
 day("day6-review",
 r'''# Day 6 -- review
 
-Redo any FAILed day, then this mixed sheet: add two pets, spread them,
-remove one. The grader checks what remains.
+Mixed Python calls and one MeTTa rule. No hints.
 
 ## Your turn
-Then:  python3 tools/check.py week05 --day 6
+Then:  python3 tools/check.py week06 --day 6
 ''',
 r'''; Day 6.
-; 1) add: rex is a dog (pet fact)
+(= (triple-plus $x) (py-add (py-square $x) $x))
 
-; 2) add: whitie is a cat (pet fact)
+; 1) py-inc of 9
 
-; 3) teach pets = superpose of collapse of match for pet names
+; 2) py-add of 4 and 5
 
-; 4) ask pets
+; 3) py-square of 6
 
-; 5) remove: whitie is a cat
+; 4) triple-plus of 2
+
+; 5) py-fib of 6
 
 ''',
 r'''; Day 6 key.
-!(add-atom &self (pet rex dog))
-!(add-atom &self (pet whitie cat))
-(= (pets) (superpose (collapse (match &self (pet $p $k) $p))))
-!(pets)
-!(remove-atom &self (pet whitie cat))
+(= (triple-plus $x) (py-add (py-square $x) $x))
+
+!(py-inc 9)
+!(py-add 4 5)
+!(py-square 6)
+!(triple-plus 2)
+!(py-fib 6)
 ''')
 
 day("day7-mastery",
 r'''# Day 7 -- mastery check
 
-Grow, measure, shrink, measure again. All green unlocks week 6.
+Everything from week 6. All green unlocks week 7.
 
 ## Your turn
-Then:  python3 tools/check.py week05 --day 7
+Then:  python3 tools/check.py week06 --day 7
 ''',
 r'''; Day 7.
-; 1) add: amina likes mango
+(= (triple-plus $x) (py-add (py-square $x) $x))
+(= (pipeline $x) (py-inc (py-square $x)))
 
-; 2) add: amina likes banana
+; 1) py-inc of 41
 
-; 3) teach count-likes = size-atom of collapse of match for amina's foods
+; 2) py-add of 19 and 23
 
-; 4) ask count-likes
+; 3) py-square of 12
 
-; 5) remove: amina likes banana
+; 4) pipeline of 5
 
-; 6) ask count-likes again
+; 5) py-fib of 7
+
+; 6) triple-plus of 5
 
 ''',
 r'''; Day 7 key.
-!(add-atom &self (likes amina mango))
-!(add-atom &self (likes amina banana))
-(= (count-likes) (size-atom (collapse (match &self (likes amina $f) $f))))
-!(count-likes)
-!(remove-atom &self (likes amina banana))
-!(count-likes)
+(= (triple-plus $x) (py-add (py-square $x) $x))
+(= (pipeline $x) (py-inc (py-square $x)))
+
+!(py-inc 41)
+!(py-add 19 23)
+!(py-square 12)
+!(pipeline 5)
+!(py-fib 7)
+!(triple-plus 5)
 ''')
 
 def main():
@@ -363,16 +349,11 @@ def main():
         p = R / rel; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(c)
     rp = R / "ROADMAP.md"
     if rp.exists():
-        t = rp.read_text()
-        t = t.replace("Weeks 1-4 are authored; CI proves each key on every push.",
-                      "Weeks 1-5 are authored; CI proves each key on every push.")
-        t = t.replace("| 5 | spaces, add/remove atoms, collapse/superpose, imports | grow the space at runtime, organize a program |",
-                      "| 5 | spaces, add/remove atoms, collapse/superpose | grow and shrink the space at runtime |")
-        t = t.replace("| 8 | the standard library, self-testing files | test your own code like the MesTTo corpus |",
-                      "| 8 | the standard library, imports/modules, self-testing files | test your own code like the MesTTo corpus |")
-        rp.write_text(t)
-    print(f"Added {len(F)} files (week 5 + probes_only grader + CI).")
-    print("Prove it:  python3 tools/check.py week05 --solution")
+        rp.write_text(rp.read_text().replace(
+            "Weeks 1-5 are authored; CI proves each key on every push.",
+            "Weeks 1-6 are authored; CI proves each key on every push."))
+    print(f"Added {len(F)} files (week 6 + bridge + CI).")
+    print("Prove it:  python3 tools/check.py week06 --solution")
 
 if __name__ == "__main__":
     main()

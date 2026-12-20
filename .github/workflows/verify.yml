@@ -15,4 +15,5 @@ jobs:
       - run: python3 tools/check.py week03 --solution
       - run: python3 tools/check.py week04 --solution
       - run: python3 tools/check.py week05 --solution
+      - run: python3 tools/check.py week06 --solution
       - run: python3 tools/prove_checker.py

@@ -3,11 +3,13 @@
 
 ; 2) add: amina likes banana
 
-; 3) teach count-likes = size-atom of collapse of match for amina's foods
+; 3) teach amina-foods = match for amina's foods
 
-; 4) ask count-likes
+; 4) ask amina-foods
 
 ; 5) remove: amina likes banana
 
-; 6) ask count-likes again
+; 6) ask amina-foods again
+
+; 7) superpose the list (mango)
 

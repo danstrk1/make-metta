@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """The grader. Runs your sheet, compares the answers it prints.
 Usage: python3 tools/check.py week01 [--day N] [--solution] [--root PATH]
-Answers compared as a sorted multiset. probes_only days ignore the sheet's
-direct output and grade observable space state via probes instead.
+Answers compared as a sorted multiset. probes_only days grade space state.
+week06 gets a host-side Python bridge (register_atom + OperationAtom).
 --solution grades the answer key (CI). It never unlocks your week.
 """
 import argparse, json, sys, time
@@ -11,6 +11,19 @@ from pathlib import Path
 def flat(m, src):
     out = m.run(src)
     return sorted(str(a) for interp in out for a in interp)
+
+def bridge(m, week):
+    if week == "week06":
+        from hyperon import OperationAtom
+        m.register_atom("py-inc", OperationAtom("py-inc", lambda x: x + 1))
+        m.register_atom("py-add", OperationAtom("py-add", lambda a, b: a + b))
+        m.register_atom("py-square", OperationAtom("py-square", lambda x: x * x))
+        def _fib(n):
+            a, b = 0, 1
+            for _ in range(int(n)):
+                a, b = b, a + b
+            return a
+        m.register_atom("py-fib", OperationAtom("py-fib", _fib))
 
 def main():
     ap = argparse.ArgumentParser()
@@ -45,6 +58,7 @@ def main():
         fname = "solution.metta" if args.solution else "exercise.metta"
         src = (wdir / day / fname).read_text()
         m = MeTTa()
+        bridge(m, args.week)
         got = flat(m, src)
         problems = []
         if not spec.get("probes_only"):
