@@ -11,6 +11,6 @@
 !(match &self (gate cx $a $b) ($a $b))
 !(reach q1 q2)
 !(targets h)
-!(qml-bell-00 bell)
-!(> (qml-bell-00 bell) 0.4)
+!(qml-bell-00 "bell")
+!(> (qml-bell-00 "bell") 0.4)
 !(match &self (gate $g $t) $g)

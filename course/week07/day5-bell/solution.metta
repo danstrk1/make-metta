@@ -4,5 +4,5 @@
 (= (entangled-pair) (match &self (gate cx $a $b) ($a $b)))
 
 !(entangled-pair)
-!(qml-bell-00 bell)
-!(> (qml-bell-00 bell) 0.4)
+!(qml-bell-00 "bell")
+!(> (qml-bell-00 "bell") 0.4)

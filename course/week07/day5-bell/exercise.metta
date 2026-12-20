@@ -6,7 +6,7 @@
 
 ; 2) ask entangled-pair
 
-; 3) ask qml-bell-00 of bell
+; 3) ask qml-bell-00 of the STRING "bell" (grounded, not bare bell)
 
-; 4) is (qml-bell-00 bell) greater than 0.4?
+; 4) is (qml-bell-00 "bell") greater than 0.4?
 

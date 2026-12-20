@@ -14,7 +14,7 @@
 
 ; 3) targets h
 
-; 4) qml-bell-00 of bell
+; 4) qml-bell-00 of the STRING "bell"
 
 ; 5) is it > 0.4?
 

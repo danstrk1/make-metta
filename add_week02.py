@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""add_week07.py -- Week 7: knowledge bases + graph walks, quantum-circuit flavored."""
-import json
+"""fix_week07.py -- root cause: grounded ops need grounded args.
+Use the grounded string "bell", not the bare symbol bell. Re-assert the bridge."""
 from pathlib import Path
 R = Path(__file__).resolve().parent
 F = {}
@@ -104,207 +104,22 @@ if __name__ == "__main__":
     main()
 '''
 
-F[".github/workflows/verify.yml"] = r'''name: verify
-on: [push, pull_request]
-jobs:
-  verify:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - run: pip install -r requirements.txt
-      - run: python3 tools/doctor.py
-      - run: python3 tools/check.py week01 --solution
-      - run: python3 tools/check.py week02 --solution
-      - run: python3 tools/check.py week03 --solution
-      - run: python3 tools/check.py week04 --solution
-      - run: python3 tools/check.py week05 --solution
-      - run: python3 tools/check.py week06 --solution
-      - run: python3 tools/check.py week07 --solution
-      - run: python3 tools/prove_checker.py
-'''
-
-F["course/week07/README.md"] = r'''# Week 7 -- Knowledge bases and graph walks (a quantum circuit)
-
-A knowledge base is facts + the rules that read them. This week the knowledge
-base IS a quantum circuit: gates and qubits as facts, wires as edges. You
-walk the circuit graph, compute reachability recursively, and read a Bell
-probability through the week-6 bridge. Quantum lives inside the week.
-
-| Day | Idea | Sheet |
-| --- | --- | --- |
-| 1 | a circuit as facts: qubits, gates | day1-circuitkb |
-| 2 | wires as edges: 1-hop and 2-hop walks | day2-walk |
-| 3 | reachability: a recursive walk | day3-reach |
-| 4 | rules that read the circuit | day4-read |
-| 5 | mini-project: entangled pair + Bell probability | day5-bell |
-| 6 | review | day6-review |
-| 7 | mastery check (unlocks week 8) | day7-mastery |
-
-Check one day:  python3 tools/check.py week07 --day 3
-Check the week: python3 tools/check.py week07
-'''
-
-F["course/week07/checks.json"] = json.dumps({
-    "week": "week07",
-    "days": {
-        "day1-circuitkb": {"expect": ["q0","(q0 q1)","q0","q1"]},
-        "day2-walk":      {"expect": ["q1","(q0 q2)"]},
-        "day3-reach":     {"expect": ["q2","q1","q2"]},
-        "day4-read":      {"expect": ["q0","q1","h","x"]},
-        "day5-bell":      {"expect": ["(q0 q1)","0.5","True"]},
-        "day6-review":    {"expect": ["q0","q2","q1","q0","q1"]},
-        "day7-mastery":   {"expect": ["(q0 q1)","q2","q0","0.5","True","h","x"]},
-    }
-}, indent=2) + "\n"
-
-def day(folder, readme, ex, sol):
-    b = f"course/week07/{folder}/"
-    F[b+"README.md"] = readme; F[b+"exercise.metta"] = ex; F[b+"solution.metta"] = sol
-
-day("day1-circuitkb",
-r'''# Day 1 -- a circuit as facts
-
-Store the circuit in the space: (qubit q0), (gate h q0), (gate cx q0 q1).
-match reads it back. A 2-qubit gate like cx has two target holes.
-
-## Your turn
-Facts given. Write the three queries.
-Then:  python3 tools/check.py week07 --day 1
-''',
-r'''; Day 1.
-(qubit q0)
-(qubit q1)
-(gate h q0)
-(gate cx q0 q1)
-
-; 1) which qubit does h act on?
-
-; 2) the pair cx acts on: (gate cx $a $b) answer ($a $b)
-
-; 3) every qubit
-
-''',
-r'''; Day 1 key.
-(qubit q0)
-(qubit q1)
-(gate h q0)
-(gate cx q0 q1)
-
-!(match &self (gate h $q) $q)
-!(match &self (gate cx $a $b) ($a $b))
-!(match &self (qubit $q) $q)
-''')
-
-day("day2-walk",
-r'''# Day 2 -- wires as edges
-
-(wire q0 q1) is a directed edge. A 1-hop walk matches one wire; a 2-hop
-walk joins two wires sharing a middle qubit: (, (wire $a $b) (wire $b $c)).
-
-## Your turn
-Wires given. Write the two walks.
-Then:  python3 tools/check.py week07 --day 2
-''',
-r'''; Day 2.
-(wire q0 q1)
-(wire q1 q2)
-
-; 1) where does q0 wire to? (1-hop)
-
-; 2) every 2-hop pair ($a $c)
-
-''',
-r'''; Day 2 key.
-(wire q0 q1)
-(wire q1 q2)
-
-!(match &self (wire q0 $x) $x)
-!(match &self (, (wire $a $b) (wire $b $c)) ($a $c))
-''')
-
-day("day3-reach",
-r'''# Day 3 -- reachability, recursively
-
-reach has two rules: one wire hop, or one wire hop then reach again. The
-second rule's body calls reach, so the walk recurses to any depth.
-
-## Your turn
-Wires and the first reach rule are given. Write the recursive rule + queries.
-Then:  python3 tools/check.py week07 --day 3
-''',
-r'''; Day 3.
-(wire q0 q1)
-(wire q1 q2)
-(= (reach $a $b) (match &self (wire $a $b) $b))
-
-; 1) recursive reach: one wire to $m, then (reach $m $b)
-
-; 2) ask reach q0 q2
-
-; 3) ask reach q0 q1
-
-; 4) ask reach q1 q2
-
-''',
-r'''; Day 3 key.
-(wire q0 q1)
-(wire q1 q2)
-(= (reach $a $b) (match &self (wire $a $b) $b))
-(= (reach $a $b) (match &self (wire $a $m) (reach $m $b)))
-
-!(reach q0 q2)
-!(reach q0 q1)
-!(reach q1 q2)
-''')
-
-day("day4-read",
-r'''# Day 4 -- rules that read the circuit
-
-targets returns the qubit a single-qubit gate acts on. A match over gate
-names lists the gates. Rules turn raw facts into answers about the circuit.
-
-## Your turn
-Facts given. Write targets and the three queries.
-Then:  python3 tools/check.py week07 --day 4
-''',
-r'''; Day 4.
-(gate h q0)
-(gate x q1)
-
-; 1) teach targets $g = match (gate $g $t) answer $t
-
-; 2) ask targets h
-
-; 3) ask targets x
-
-; 4) list every single-qubit gate name
-
-''',
-r'''; Day 4 key.
-(gate h q0)
-(gate x q1)
-(= (targets $g) (match &self (gate $g $t) $t))
-
-!(targets h)
-!(targets x)
-!(match &self (gate $g $t) $g)
-''')
-
-day("day5-bell",
-r'''# Day 5 -- mini-project: entangled pair + Bell probability
+F["course/week07/day5-bell/README.md"] = r'''# Day 5 -- mini-project: entangled pair + Bell probability
 
 The circuit (h q0; cx q0 q1) is a Bell pair. entangled-pair reads the cx
-targets from the KB; qml-bell-00 (week-6 bridge) returns P(00)=0.5. MeTTa
-reasons over the quantum result: is it above 0.4?
+targets from the KB; qml-bell-00 (week-6 bridge) returns P(00)=0.5.
+
+IMPORTANT (a real MeTTa rule): a grounded Python operation only runs when
+its arguments are GROUNDED. A bare symbol like bell is not grounded, so
+(qml-bell-00 bell) would stay unevaluated. Pass the STRING "bell" (quotes
+make it a grounded String atom). Numbers are grounded too; symbols are not.
 
 ## Your turn
-Facts given. Write entangled-pair and the three queries.
+Facts given. Write entangled-pair and the three queries (use "bell").
 Then:  python3 tools/check.py week07 --day 5
-''',
-r'''; Day 5.
+'''
+
+F["course/week07/day5-bell/exercise.metta"] = r'''; Day 5.
 (gate h q0)
 (gate cx q0 q1)
 
@@ -312,76 +127,23 @@ r'''; Day 5.
 
 ; 2) ask entangled-pair
 
-; 3) ask qml-bell-00 of bell
+; 3) ask qml-bell-00 of the STRING "bell" (grounded, not bare bell)
 
-; 4) is (qml-bell-00 bell) greater than 0.4?
+; 4) is (qml-bell-00 "bell") greater than 0.4?
 
-''',
-r'''; Day 5 key.
+'''
+
+F["course/week07/day5-bell/solution.metta"] = r'''; Day 5 key.
 (gate h q0)
 (gate cx q0 q1)
 (= (entangled-pair) (match &self (gate cx $a $b) ($a $b)))
 
 !(entangled-pair)
-!(qml-bell-00 bell)
-!(> (qml-bell-00 bell) 0.4)
-''')
+!(qml-bell-00 "bell")
+!(> (qml-bell-00 "bell") 0.4)
+'''
 
-day("day6-review",
-r'''# Day 6 -- review
-
-Mixed: read a gate, walk two hops, read a target, list qubits. No hints.
-
-## Your turn
-Then:  python3 tools/check.py week07 --day 6
-''',
-r'''; Day 6.
-(qubit q0)
-(qubit q1)
-(gate h q0)
-(gate x q1)
-(wire q0 q1)
-(wire q1 q2)
-(= (reach $a $b) (match &self (wire $a $b) $b))
-(= (reach $a $b) (match &self (wire $a $m) (reach $m $b)))
-(= (targets $g) (match &self (gate $g $t) $t))
-
-; 1) which qubit does h act on?
-
-; 2) reach q0 q2
-
-; 3) targets x
-
-; 4) every qubit
-
-''',
-r'''; Day 6 key.
-(qubit q0)
-(qubit q1)
-(gate h q0)
-(gate x q1)
-(wire q0 q1)
-(wire q1 q2)
-(= (reach $a $b) (match &self (wire $a $b) $b))
-(= (reach $a $b) (match &self (wire $a $m) (reach $m $b)))
-(= (targets $g) (match &self (gate $g $t) $t))
-
-!(match &self (gate h $q) $q)
-!(reach q0 q2)
-!(targets x)
-!(match &self (qubit $q) $q)
-''')
-
-day("day7-mastery",
-r'''# Day 7 -- mastery check
-
-Read the cx pair, walk, read a target, get the Bell probability, test it,
-list gate names. All green unlocks week 8.
-
-## Your turn
-Then:  python3 tools/check.py week07 --day 7
-''',
-r'''; Day 7.
+F["course/week07/day7-mastery/exercise.metta"] = r'''; Day 7.
 (gate h q0)
 (gate x q1)
 (gate cx q0 q1)
@@ -397,14 +159,15 @@ r'''; Day 7.
 
 ; 3) targets h
 
-; 4) qml-bell-00 of bell
+; 4) qml-bell-00 of the STRING "bell"
 
 ; 5) is it > 0.4?
 
 ; 6) every single-qubit gate name
 
-''',
-r'''; Day 7 key.
+'''
+
+F["course/week07/day7-mastery/solution.metta"] = r'''; Day 7 key.
 (gate h q0)
 (gate x q1)
 (gate cx q0 q1)
@@ -417,26 +180,11 @@ r'''; Day 7 key.
 !(match &self (gate cx $a $b) ($a $b))
 !(reach q1 q2)
 !(targets h)
-!(qml-bell-00 bell)
-!(> (qml-bell-00 bell) 0.4)
+!(qml-bell-00 "bell")
+!(> (qml-bell-00 "bell") 0.4)
 !(match &self (gate $g $t) $g)
-''')
+'''
 
-def main():
-    for rel, c in F.items():
-        p = R / rel; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(c)
-    rp = R / "ROADMAP.md"
-    if rp.exists():
-        t = rp.read_text()
-        t = t.replace("Weeks 1-6 are authored; CI proves each key on every push.",
-                      "Weeks 1-7 are authored; CI proves each key on every push.")
-        if "Quantum thread" not in t:
-            t += ("\nQuantum thread (inside the weeks, not beside them): week 7 models circuits\n"
-                  "as knowledge bases and reads Bell probabilities via the bridge; week 10\n"
-                  "plans over circuits; the week-12 capstone may be quantum-flavored.\n")
-        rp.write_text(t)
-    print(f"Added {len(F)} files (week 7 + bridge + CI + quantum thread).")
-    print("Prove it:  python3 tools/check.py week07 --solution")
-
-if __name__ == "__main__":
-    main()
+for rel, c in F.items():
+    p = R / rel; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(c)
+print("week07 fixed: grounded string arg + bridge re-asserted.")
