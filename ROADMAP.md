@@ -2,7 +2,7 @@
 
 One week = 5 learning days + 1 review + 1 mastery check.
 You unlock week N+1 only when week N's mastery check is green.
-Weeks 1-11 are authored; CI proves each key on every push. Depth is four gates, not one cliff.
+Weeks 1-12 are authored; CI proves each key on every push. The spine is complete. Depth is four gates, not one cliff.
 
 | Phase | Weeks | Depth milestone |
 | --- | --- | --- |
@@ -33,3 +33,8 @@ and shipping the capstone, not adding weeks.
 Quantum thread (inside the weeks, not beside them): week 7 models circuits
 as knowledge bases and reads Bell probabilities via the bridge; week 10
 plans over circuits; the week-12 capstone may be quantum-flavored.
+
+Spine complete at week 12: publish the Bell Reasoner (copy day7-ship out,
+write its README, add it to AWESOME.md). The advanced track (PLN,
+collapse/imports/stdlib modules, distributed atomspace, MORK, performance)
+is optional and comes after.

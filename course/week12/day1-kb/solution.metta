@@ -1,0 +1,11 @@
+(= (check $a $b) (if (== $a $b) pass (mismatch $a $b)))
+(qubit q0)
+(qubit q1)
+(gate h q0)
+(gate cx q0 q1)
+(: q0 Qubit)
+(: q1 Qubit)
+
+!(check (match &self (gate h $q) $q) q0)
+!(check (get-metatype q0) Symbol)
+!(check (size-atom (q0 q1)) 2)

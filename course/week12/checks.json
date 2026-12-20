@@ -1,0 +1,99 @@
+{
+  "week": "week12",
+  "days": {
+    "day1-kb": {
+      "expect": [
+        "pass",
+        "pass",
+        "pass"
+      ]
+    },
+    "day2-rules": {
+      "expect": [
+        "pass",
+        "pass",
+        "pass"
+      ]
+    },
+    "day3-forward": {
+      "probes_only": true,
+      "probes": [
+        {
+          "q": "!(match &self (entangled $a $b) ($a $b))",
+          "expect": [
+            "(q0 q1)"
+          ]
+        }
+      ]
+    },
+    "day4-bridge": {
+      "expect": [
+        "pass",
+        "pass"
+      ]
+    },
+    "day5-plan": {
+      "expect": [
+        "pass",
+        "pass"
+      ]
+    },
+    "day6-assemble": {
+      "expect": [
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass"
+      ]
+    },
+    "day7-ship": {
+      "probes_only": true,
+      "probes": [
+        {
+          "q": "!(check (targets h) q0)",
+          "expect": [
+            "pass"
+          ]
+        },
+        {
+          "q": "!(check (reach q0 q2) q2)",
+          "expect": [
+            "pass"
+          ]
+        },
+        {
+          "q": "!(check (let $p (plan2) (size-atom $p)) 2)",
+          "expect": [
+            "pass"
+          ]
+        },
+        {
+          "q": "!(check (qml-bell-00 \"bell\") 0.5)",
+          "expect": [
+            "pass"
+          ]
+        },
+        {
+          "q": "!(check (> (qml-bell-00 \"bell\") 0.4) True)",
+          "expect": [
+            "pass"
+          ]
+        },
+        {
+          "q": "!(check (get-metatype q0) Symbol)",
+          "expect": [
+            "pass"
+          ]
+        },
+        {
+          "q": "!(match &self (entangled $a $b) ($a $b))",
+          "expect": [
+            "(q0 q1)"
+          ]
+        }
+      ]
+    }
+  }
+}
