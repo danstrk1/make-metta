@@ -62,3 +62,18 @@ day2-ask: FAIL
 Fix your sheet and run me again. Repeating until right is the method.
 ```
 - restored key: rc=0
+
+## 2026-12-20T12:57:32 (local run)
+- baseline day2 key: rc=0
+```
+day2-ask: PASS (5 answers)
+```
+- planted bug: !(+ 2 3) changed to !(+ 2 4) in day2-ask/solution.metta
+- grader on planted bug: rc=1 (must be nonzero)
+```
+day2-ask: FAIL
+   answers: expected ['12', '25', '42', '5', '6'], got ['12', '25', '42', '6', '6']
+
+Fix your sheet and run me again. Repeating until right is the method.
+```
+- restored key: rc=0
