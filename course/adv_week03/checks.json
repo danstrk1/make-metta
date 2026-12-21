@@ -23,20 +23,20 @@
     },
     "day5-tutor": {
       "expect": [
-        "PracticeRecursion",
-        "0.3"
+        "0.3",
+        "PracticeRecursion"
       ]
     },
     "day6-review": {
       "expect": [
-        "no-action",
-        "0.8"
+        "0.8",
+        "no-action"
       ]
     },
     "day7-mastery": {
       "expect": [
-        "PracticeRecursion",
-        "0.3"
+        "0.3",
+        "PracticeRecursion"
       ]
     }
   }
