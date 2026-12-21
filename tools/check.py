@@ -23,6 +23,12 @@ def bridge(m, week):
         m.register_atom("py-len", OperationAtom("py-len", lambda s: len(s)))
     if week == "adv_week02":
         m.register_atom("py-mul", OperationAtom("py-mul", lambda a, b: round(a * b, 2)))
+        m.register_atom("py-stv-strength", OperationAtom("py-stv-strength", lambda stv: stv[0] if isinstance(stv, (list, tuple)) else stv))
+        m.register_atom("py-stv-confidence", OperationAtom("py-stv-confidence", lambda stv: stv[1] if isinstance(stv, (list, tuple)) else stv))
+        m.register_atom("py-make-stv", OperationAtom("py-make-stv", lambda s, c: (s, c)))
+    if week == "adv_week03":
+        m.register_atom("py-gt", OperationAtom("py-gt", lambda a, b: a > b))
+        m.register_atom("py-sub", OperationAtom("py-sub", lambda a, b: round(a - b, 2)))
 
 def main():
     ap = argparse.ArgumentParser()

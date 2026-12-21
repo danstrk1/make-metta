@@ -1,0 +1,43 @@
+{
+  "week": "adv_week03",
+  "days": {
+    "day1-drives": {
+      "expect": [
+        "0.8"
+      ]
+    },
+    "day2-actions": {
+      "expect": [
+        "PracticeRecursion"
+      ]
+    },
+    "day3-select": {
+      "expect": [
+        "PracticeRecursion"
+      ]
+    },
+    "day4-act": {
+      "expect": [
+        "0.3"
+      ]
+    },
+    "day5-tutor": {
+      "expect": [
+        "PracticeRecursion",
+        "0.3"
+      ]
+    },
+    "day6-review": {
+      "expect": [
+        "no-action",
+        "0.8"
+      ]
+    },
+    "day7-mastery": {
+      "expect": [
+        "PracticeRecursion",
+        "0.3"
+      ]
+    }
+  }
+}

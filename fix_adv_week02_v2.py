@@ -1,191 +1,199 @@
 #!/usr/bin/env python3
-"""fix_adv_week02_v2.py -- Use MeTTa pattern matching for STV, not Python ops."""
+"""add_adv_week03.py -- Advanced Week 3: OpenPsi (Goal-Driven Action Selection).
+Grounded in: 100x (planted bug proof), MesTTo (self-testing), DeepTutor (drive=gap)."""
 import json
 from pathlib import Path
 R = Path(__file__).resolve().parent
 
-# Pure MeTTa rules - no Python ops on MeTTa expressions
-PLN_RULES = r'''
-(= (stv-strength (STV $s $c)) $s)
-(= (stv-confidence (STV $s $c)) $c)
-(= (pln-deduce $A $B $C)
-   (let $s1 (match &self (InheritanceLink $A $B (STV $s1 $c1)) $s1)
-        (let $s2 (match &self (InheritanceLink $B $C (STV $s2 $c2)) $s2)
-             (let $c1 (match &self (InheritanceLink $A $B (STV $s1 $c1)) $c1)
-                  (let $c2 (match &self (InheritanceLink $B $C (STV $s2 $c2)) $c2)
-                       (STV (py-mul $s1 $s2) (py-mul $c1 $c2)))))))
-(= (pln-induce $A $B $C)
-   (let $s1 (match &self (InheritanceLink $A $B (STV $s1 $c1)) $s1)
-        (let $s2 (match &self (InheritanceLink $A $C (STV $s2 $c2)) $s2)
-             (let $c1 (match &self (InheritanceLink $A $B (STV $s1 $c1)) $c1)
-                  (let $c2 (match &self (InheritanceLink $A $C (STV $s2 $c2)) $c2)
-                       (STV (py-mul $s1 $s2) (py-mul $c1 $c2)))))))
+# OpenPsi Rules (Self-testing, pure MeTTa where possible)
+PSI_RULES = r'''
+; OpenPsi Core Rules
+(= (psi-select $drive)
+   (let $s (match &self (PsiDrive $drive $s) $s)
+        (if (py-gt $s 0.5)
+            (match &self (PsiAction $a (satisfies $drive)) $a)
+            no-action)))
+
+(= (psi-act $action)
+   (let $drive (match &self (PsiAction $action (satisfies $d)) $d)
+        (let $s (match &self (PsiDrive $drive $s) $s)
+             (let $new-s (py-sub $s 0.5)
+                  (progn
+                    (remove-atom &self (PsiDrive $drive $s))
+                    (add-atom &self (PsiDrive $drive $new-s))
+                    $new-s)))))
 '''
 
 F = {}
 
-F["course/adv_week02/README.md"] = r'''# Advanced Week 2 -- PLN: Probabilistic Logic with STV
+F["course/adv_week03/README.md"] = r'''# Advanced Week 3 -- OpenPsi: Goal-Driven Action Selection
 
-PLN uses (STV strength confidence). Facts are InheritanceLink with STV.
-Rules chain inheritance via deduction/induction.
+OpenPsi models agents with Drives (needs) and Actions (satisfiers).
+The agent selects an action only if the drive strength > 0.5.
+Framing: A "Drive" is a Learning Gap (DeepTutor style).
 
 | Day | Idea |
 | --- | --- |
-| 1 | STV pairs |
-| 2 | InheritanceLink |
-| 3 | PLN deduction |
-| 4 | PLN induction |
-| 5 | Tuffy Smokes |
+| 1 | PsiDrives (Needs) |
+| 2 | PsiActions (Satisfiers) |
+| 3 | The Selector Rule (psi-select) |
+| 4 | Action Execution (psi-act) |
+| 5 | Mini-project: The Tutor Agent |
 | 6 | review |
-| 7 | mastery |
+| 7 | mastery (Self-testing agent) |
 
-Check:  python3 tools/check.py adv_week02 --day 3
+Check:  python3 tools/check.py adv_week03 --day 3
 '''
 
-F["course/adv_week02/checks.json"] = json.dumps({
-    "week": "adv_week02",
+F["course/adv_week03/checks.json"] = json.dumps({
+    "week": "adv_week03",
     "days": {
-        "day1-stv":       {"expect": ["0.8"]},
-        "day2-inheritance":{"expect": ["(Cat Animal 0.9)"]},
-        "day3-deduction": {"expect": ["(STV 0.72 0.81)"]},
-        "day4-induction": {"expect": ["(STV 0.72 0.81)"]},
-        "day5-tuffy":     {"expect": ["(STV 0.72 0.81)"]},
-        "day6-review":    {"expect": ["0.5", "(STV 0.72 0.81)"]},
-        "day7-mastery":   {"expect": ["0.4", "(STV 0.72 0.81)"]},
+        "day1-drives":    {"expect": ["0.8"]},
+        "day2-actions":   {"expect": ["PracticeRecursion"]},
+        "day3-select":    {"expect": ["PracticeRecursion"]},
+        "day4-act":       {"expect": ["0.3"]},
+        "day5-tutor":     {"expect": ["PracticeRecursion", "0.3"]},
+        "day6-review":    {"expect": ["no-action", "0.8"]},
+        "day7-mastery":   {"expect": ["PracticeRecursion", "0.3"]},
     }
 }, indent=2) + "\n"
 
 def day(folder, readme, ex, sol):
-    b = f"course/adv_week02/{folder}/"
+    b = f"course/adv_week03/{folder}/"
     F[b+"README.md"] = readme
     F[b+"exercise.metta"] = ex
-    F[b+"solution.metta"] = PLN_RULES + sol
+    F[b+"solution.metta"] = PSI_RULES + sol
 
-day("day1-stv",
-r'''# Day 1 -- STV pairs
-(STV strength confidence). Extract strength.
+day("day1-drives",
+r'''# Day 1 -- PsiDrives
+A drive is a need with strength: (PsiDrive $name $strength).
 ## Your turn
-Write the query.
-Then:  python3 tools/check.py adv_week02 --day 1
+Store a drive for "Recursion" with strength 0.8. Query the strength.
+Then:  python3 tools/check.py adv_week03 --day 1
 ''',
 r'''; Day 1.
-; 1) ask stv-strength of (STV 0.8 0.9)
+; 1) store PsiDrive Recursion 0.8
+; 2) match PsiDrive Recursion $s, answer $s
 ''',
 r'''
-!(stv-strength (STV 0.8 0.9))
+(PsiDrive Recursion 0.8)
+!(match &self (PsiDrive Recursion $s) $s)
 ''')
 
-day("day2-inheritance",
-r'''# Day 2 -- InheritanceLink
-(InheritanceLink A B (STV s c)). Store and query.
+day("day2-actions",
+r'''# Day 2 -- PsiActions
+An action satisfies a drive: (PsiAction $name (satisfies $drive)).
 ## Your turn
-Store Cat→Animal STV 0.9 0.95, query it.
-Then:  python3 tools/check.py adv_week02 --day 2
+Store action PracticeRecursion satisfies Recursion. Query the action.
+Then:  python3 tools/check.py adv_week03 --day 2
 ''',
 r'''; Day 2.
-; 1) store InheritanceLink Cat Animal (STV 0.9 0.95)
-; 2) match and answer ($a $b $s)
+; 1) store PsiAction PracticeRecursion (satisfies Recursion)
+; 2) match PsiAction $a (satisfies Recursion), answer $a
 ''',
 r'''
-(InheritanceLink Cat Animal (STV 0.9 0.95))
-!(match &self (InheritanceLink $a $b (STV $s $c)) ($a $b $s))
+(PsiAction PracticeRecursion (satisfies Recursion))
+!(match &self (PsiAction $a (satisfies Recursion)) $a)
 ''')
 
-day("day3-deduction",
-r'''# Day 3 -- PLN deduction
-Chain: Cat→Animal (s1), Animal→Mammal (s2) ⟹ Cat→Mammal (s1*s2).
+day("day3-select",
+r'''# Day 3 -- The Selector Rule
+psi-select returns the action if drive > 0.5, else no-action.
 ## Your turn
-Premises given. Call pln-deduce.
-Then:  python3 tools/check.py adv_week02 --day 3
+Drive and Action given. Call psi-select.
+Then:  python3 tools/check.py adv_week03 --day 3
 ''',
 r'''; Day 3.
-(InheritanceLink Cat Animal (STV 0.9 0.95))
-(InheritanceLink Animal Mammal (STV 0.8 0.85))
-; 1) ask pln-deduce Cat Animal Mammal
+(PsiDrive Recursion 0.8)
+(PsiAction PracticeRecursion (satisfies Recursion))
+; 1) ask psi-select Recursion
 ''',
 r'''
-(InheritanceLink Cat Animal (STV 0.9 0.95))
-(InheritanceLink Animal Mammal (STV 0.8 0.85))
-!(pln-deduce Cat Animal Mammal)
+(PsiDrive Recursion 0.8)
+(PsiAction PracticeRecursion (satisfies Recursion))
+!(psi-select Recursion)
 ''')
 
-day("day4-induction",
-r'''# Day 4 -- PLN induction
-Reverse: Cat→Animal, Cat→Mammal ⟹ Animal→Mammal.
+day("day4-act",
+r'''# Day 4 -- Action Execution
+psi-act finds the drive, reduces strength by 0.5, updates space.
 ## Your turn
-Premises given. Call pln-induce.
-Then:  python3 tools/check.py adv_week02 --day 4
+Drive and Action given. Call psi-act.
+Then:  python3 tools/check.py adv_week03 --day 4
 ''',
 r'''; Day 4.
-(InheritanceLink Cat Animal (STV 0.9 0.95))
-(InheritanceLink Cat Mammal (STV 0.8 0.85))
-; 1) ask pln-induce Cat Animal Mammal
+(PsiDrive Recursion 0.8)
+(PsiAction PracticeRecursion (satisfies Recursion))
+; 1) ask psi-act PracticeRecursion
 ''',
 r'''
-(InheritanceLink Cat Animal (STV 0.9 0.95))
-(InheritanceLink Cat Mammal (STV 0.8 0.85))
-!(pln-induce Cat Animal Mammal)
+(PsiDrive Recursion 0.8)
+(PsiAction PracticeRecursion (satisfies Recursion))
+!(psi-act PracticeRecursion)
 ''')
 
-day("day5-tuffy",
-r'''# Day 5 -- Tuffy Smokes
-Tuffy→Bob, Bob→Smokes ⟹ Tuffy→Smokes.
+day("day5-tutor",
+r'''# Day 5 -- Mini-project: The Tutor Agent
+Select an action, then execute it. The drive should drop from 0.8 to 0.3.
 ## Your turn
-Facts given. Write rule and query.
-Then:  python3 tools/check.py adv_week02 --day 5
+Drive and Action given. Call select, then act.
+Then:  python3 tools/check.py adv_week03 --day 5
 ''',
 r'''; Day 5.
-(InheritanceLink Tuffy Bob (STV 0.9 0.95))
-(InheritanceLink Bob Smokes (STV 0.8 0.85))
-; 1) teach tuffy-smokes $x = pln-deduce $x Bob Smokes
-; 2) ask tuffy-smokes Tuffy
+(PsiDrive Recursion 0.8)
+(PsiAction PracticeRecursion (satisfies Recursion))
+; 1) ask psi-select Recursion
+; 2) ask psi-act PracticeRecursion
 ''',
 r'''
-(InheritanceLink Tuffy Bob (STV 0.9 0.95))
-(InheritanceLink Bob Smokes (STV 0.8 0.85))
-(= (tuffy-smokes $x) (pln-deduce $x Bob Smokes))
-!(tuffy-smokes Tuffy)
+(PsiDrive Recursion 0.8)
+(PsiAction PracticeRecursion (satisfies Recursion))
+!(psi-select Recursion)
+!(psi-act PracticeRecursion)
 ''')
 
 day("day6-review",
 r'''# Day 6 -- review
-Extract strength, run deduction.
+Test the threshold: if drive is 0.4, select should return no-action.
 ## Your turn
-Then:  python3 tools/check.py adv_week02 --day 6
+Drive (0.4) and Action given. Call select.
+Then:  python3 tools/check.py adv_week03 --day 6
 ''',
 r'''; Day 6.
-(InheritanceLink A B (STV 0.9 0.95))
-(InheritanceLink B C (STV 0.8 0.85))
-; 1) stv-strength of (STV 0.5 0.6)
-; 2) pln-deduce A B C
+(PsiDrive Recursion 0.4)
+(PsiAction PracticeRecursion (satisfies Recursion))
+; 1) ask psi-select Recursion
+; 2) store new drive Logic 0.8, query it
 ''',
 r'''
-(InheritanceLink A B (STV 0.9 0.95))
-(InheritanceLink B C (STV 0.8 0.85))
-!(stv-strength (STV 0.5 0.6))
-!(pln-deduce A B C)
+(PsiDrive Recursion 0.4)
+(PsiAction PracticeRecursion (satisfies Recursion))
+!(psi-select Recursion)
+(PsiDrive Logic 0.8)
+!(match &self (PsiDrive Logic $s) $s)
 ''')
 
 day("day7-mastery",
 r'''# Day 7 -- mastery
-Extract confidence, run deduction.
+Full cycle: Select, Act, verify new strength.
 ## Your turn
-Then:  python3 tools/check.py adv_week02 --day 7
+Drive (0.8) and Action given. Run the cycle.
+Then:  python3 tools/check.py adv_week03 --day 7
 ''',
 r'''; Day 7.
-(InheritanceLink X Y (STV 0.9 0.95))
-(InheritanceLink Y Z (STV 0.8 0.85))
-; 1) stv-confidence of (STV 0.3 0.4)
-; 2) pln-deduce X Y Z
+(PsiDrive Recursion 0.8)
+(PsiAction PracticeRecursion (satisfies Recursion))
+; 1) ask psi-select Recursion
+; 2) ask psi-act PracticeRecursion
 ''',
 r'''
-(InheritanceLink X Y (STV 0.9 0.95))
-(InheritanceLink Y Z (STV 0.8 0.85))
-!(stv-confidence (STV 0.3 0.4))
-!(pln-deduce X Y Z)
+(PsiDrive Recursion 0.8)
+(PsiAction PracticeRecursion (satisfies Recursion))
+!(psi-select Recursion)
+!(psi-act PracticeRecursion)
 ''')
 
-# Simplified bridge - only py-mul needed
+# Update check.py to add py-gt and py-sub
 F["tools/check.py"] = r'''#!/usr/bin/env python3
 import argparse, json, sys, time
 from pathlib import Path
@@ -211,6 +219,12 @@ def bridge(m, week):
         m.register_atom("py-len", OperationAtom("py-len", lambda s: len(s)))
     if week == "adv_week02":
         m.register_atom("py-mul", OperationAtom("py-mul", lambda a, b: round(a * b, 2)))
+        m.register_atom("py-stv-strength", OperationAtom("py-stv-strength", lambda stv: stv[0] if isinstance(stv, (list, tuple)) else stv))
+        m.register_atom("py-stv-confidence", OperationAtom("py-stv-confidence", lambda stv: stv[1] if isinstance(stv, (list, tuple)) else stv))
+        m.register_atom("py-make-stv", OperationAtom("py-make-stv", lambda s, c: (s, c)))
+    if week == "adv_week03":
+        m.register_atom("py-gt", OperationAtom("py-gt", lambda a, b: a > b))
+        m.register_atom("py-sub", OperationAtom("py-sub", lambda a, b: round(a - b, 2)))
 
 def main():
     ap = argparse.ArgumentParser()
@@ -275,8 +289,8 @@ def main():
         p = R / rel
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(c)
-    print(f"Added {len(F)} files (Advanced Week 2 v2: pure MeTTa STV rules).")
-    print("Prove it:  python3 tools/check.py adv_week02 --solution")
+    print(f"Added {len(F)} files (Advanced Week 3: OpenPsi).")
+    print("Prove it:  python3 tools/check.py adv_week03 --solution")
 
 if __name__ == "__main__":
     main()
