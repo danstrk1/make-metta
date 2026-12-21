@@ -1,198 +1,201 @@
 #!/usr/bin/env python3
-"""add_adv.py -- Advanced Week 3: OpenPsi (Goal-Driven Action Selection).
-Uses nested let for sequencing instead of progn."""
+"""add_adv.py -- Advanced Week 4: The Unified Rule Engine (URE) & Metaprogramming.
+Teaches how Hyperon treats rules as data and searches for them."""
 import json
 from pathlib import Path
 R = Path(__file__).resolve().parent
 
-# OpenPsi Rules (Self-testing, pure MeTTa)
-PSI_RULES = r'''
-; OpenPsi Core Rules
-(= (psi-select $drive)
-   (let $s (match &self (PsiDrive $drive $s) $s)
-        (if (py-gt $s 0.5)
-            (match &self (PsiAction $a (satisfies $drive)) $a)
-            no-action)))
+# URE Rules (Metaprogramming)
+URE_RULES = r'''
+; Metaprogramming: Rules as Data
+; We store rules as facts: (Rule (=> (Query) (Answer)))
+(= (ure-apply $rule $input)
+   (match &self (Rule (=> $input $output)) $output))
 
-(= (psi-act $action)
-   (let $drive (match &self (PsiAction $action (satisfies $d)) $d)
-        (let $s (match &self (PsiDrive $drive $s) $s)
-             (let $new-s (py-sub $s 0.5)
-                  (let $_ (remove-atom &self (PsiDrive $drive $s))
-                       (let $_ (add-atom &self (PsiDrive $drive $new-s))
-                            $new-s))))))
+; The URE Pattern: Search the space for a rule that matches the query
+(= (ure $kb $query)
+   (match $kb (Rule (=> $query $ans)) $ans))
+
+; Recursive URE: Chain two rules
+(= (ure-chain $kb $start $end)
+   (let $mid (match $kb (Rule (=> $start $mid)) $mid)
+        (match $kb (Rule (=> $mid $end)) $end)))
 '''
 
 F = {}
 
-F["course/adv_week03/README.md"] = r'''# Advanced Week 3 -- OpenPsi: Goal-Driven Action Selection
+F["course/adv_week04/README.md"] = r'''# Advanced Week 4 -- The Unified Rule Engine (URE) & Metaprogramming
 
-OpenPsi models agents with Drives (needs) and Actions (satisfiers).
-The agent selects an action only if the drive strength > 0.5.
-Framing: A "Drive" is a Learning Gap (DeepTutor style).
+In Hyperon, rules are atoms. The URE searches the space for rules that
+match a query. This week we build a mini-URE that treats rules as data.
 
 | Day | Idea |
 | --- | --- |
-| 1 | PsiDrives (Needs) |
-| 2 | PsiActions (Satisfiers) |
-| 3 | The Selector Rule (psi-select) |
-| 4 | Action Execution (psi-act) |
-| 5 | Mini-project: The Tutor Agent |
+| 1 | Rules as Data |
+| 2 | The apply function |
+| 3 | The ure search rule |
+| 4 | Recursive chaining |
+| 5 | Mini-project: Theorem Prover |
 | 6 | review |
-| 7 | mastery (Self-testing agent) |
+| 7 | mastery |
 
-Check:  python3 tools/check.py adv_week03 --day 3
+Check:  python3 tools/check.py adv_week04 --day 3
 '''
 
-F["course/adv_week03/checks.json"] = json.dumps({
-    "week": "adv_week03",
+F["course/adv_week04/checks.json"] = json.dumps({
+    "week": "adv_week04",
     "days": {
-        "day1-drives":    {"expect": ["0.8"]},
-        "day2-actions":   {"expect": ["PracticeRecursion"]},
-        "day3-select":    {"expect": ["PracticeRecursion"]},
-        "day4-act":       {"expect": ["0.3"]},
-        "day5-tutor":     {"expect": ["0.3", "PracticeRecursion"]},
-        "day6-review":    {"expect": ["0.8", "no-action"]},
-        "day7-mastery":   {"expect": ["0.3", "PracticeRecursion"]},
+        "day1-data":      {"expect": ["(B $x)"]},
+        "day2-apply":     {"expect": ["(B Cat)"]},
+        "day3-ure":       {"expect": ["(B Cat)"]},
+        "day4-chain":     {"expect": ["(C Cat)"]},
+        "day5-prover":    {"expect": ["(C Cat)", "(B Dog)"]},
+        "day6-review":    {"expect": ["(B A)", "(C A)"]},
+        "day7-mastery":   {"expect": ["(C X)", "(B Y)"]},
     }
 }, indent=2) + "\n"
 
 def day(folder, readme, ex, sol):
-    b = f"course/adv_week03/{folder}/"
+    b = f"course/adv_week04/{folder}/"
     F[b+"README.md"] = readme
     F[b+"exercise.metta"] = ex
-    F[b+"solution.metta"] = PSI_RULES + sol
+    F[b+"solution.metta"] = URE_RULES + sol
 
-day("day1-drives",
-r'''# Day 1 -- PsiDrives
-A drive is a need with strength: (PsiDrive $name $strength).
+day("day1-data",
+r'''# Day 1 -- Rules as Data
+Store a rule as a fact: (Rule (=> (A $x) (B $x))).
+Query the rule's output pattern.
 ## Your turn
-Store a drive for "Recursion" with strength 0.8. Query the strength.
-Then:  python3 tools/check.py adv_week03 --day 1
+Store the rule. Match the rule's output for input (A $x).
+Then:  python3 tools/check.py adv_week04 --day 1
 ''',
 r'''; Day 1.
-; 1) store PsiDrive Recursion 0.8
-; 2) match PsiDrive Recursion $s, answer $s
+; 1) store Rule (=> (A $x) (B $x))
+; 2) match Rule (=> (A $x) $out), answer $out
 ''',
 r'''
-(PsiDrive Recursion 0.8)
-!(match &self (PsiDrive Recursion $s) $s)
+(Rule (=> (A $x) (B $x)))
+!(match &self (Rule (=> (A $x) $out)) $out)
 ''')
 
-day("day2-actions",
-r'''# Day 2 -- PsiActions
-An action satisfies a drive: (PsiAction $name (satisfies $drive)).
+day("day2-apply",
+r'''# Day 2 -- The apply function
+ure-apply takes a rule and an input, returns the output.
 ## Your turn
-Store action PracticeRecursion satisfies Recursion. Query the action.
-Then:  python3 tools/check.py adv_week03 --day 2
+Rule given. Call ure-apply with input (A Cat).
+Then:  python3 tools/check.py adv_week04 --day 2
 ''',
 r'''; Day 2.
-; 1) store PsiAction PracticeRecursion (satisfies Recursion)
-; 2) match PsiAction $a (satisfies Recursion), answer $a
+(Rule (=> (A $x) (B $x)))
+; 1) ask ure-apply of rule and (A Cat)
 ''',
 r'''
-(PsiAction PracticeRecursion (satisfies Recursion))
-!(match &self (PsiAction $a (satisfies Recursion)) $a)
+(Rule (=> (A $x) (B $x)))
+!(ure-apply (Rule (=> (A $x) (B $x))) (A Cat))
 ''')
 
-day("day3-select",
-r'''# Day 3 -- The Selector Rule
-psi-select returns the action if drive > 0.5, else no-action.
+day("day3-ure",
+r'''# Day 3 -- The ure search rule
+ure searches the space (or a given KB space) for a matching rule.
 ## Your turn
-Drive and Action given. Call psi-select.
-Then:  python3 tools/check.py adv_week03 --day 3
+Rule given. Call ure &self with query (A Cat).
+Then:  python3 tools/check.py adv_week04 --day 3
 ''',
 r'''; Day 3.
-(PsiDrive Recursion 0.8)
-(PsiAction PracticeRecursion (satisfies Recursion))
-; 1) ask psi-select Recursion
+(Rule (=> (A $x) (B $x)))
+; 1) ask ure &self (A Cat)
 ''',
 r'''
-(PsiDrive Recursion 0.8)
-(PsiAction PracticeRecursion (satisfies Recursion))
-!(psi-select Recursion)
+(Rule (=> (A $x) (B $x)))
+!(ure &self (A Cat))
 ''')
 
-day("day4-act",
-r'''# Day 4 -- Action Execution
-psi-act finds the drive, reduces strength by 0.5, updates space.
+day("day4-chain",
+r'''# Day 4 -- Recursive chaining
+ure-chain finds a path from $start to $end via a middle term.
 ## Your turn
-Drive and Action given. Call psi-act.
-Then:  python3 tools/check.py adv_week03 --day 4
+Two rules given. Call ure-chain from (A Cat) to (C Cat).
+Then:  python3 tools/check.py adv_week04 --day 4
 ''',
 r'''; Day 4.
-(PsiDrive Recursion 0.8)
-(PsiAction PracticeRecursion (satisfies Recursion))
-; 1) ask psi-act PracticeRecursion
+(Rule (=> (A $x) (B $x)))
+(Rule (=> (B $x) (C $x)))
+; 1) ask ure-chain &self (A Cat) (C Cat)
 ''',
 r'''
-(PsiDrive Recursion 0.8)
-(PsiAction PracticeRecursion (satisfies Recursion))
-!(psi-act PracticeRecursion)
+(Rule (=> (A $x) (B $x)))
+(Rule (=> (B $x) (C $x)))
+!(ure-chain &self (A Cat) (C Cat))
 ''')
 
-day("day5-tutor",
-r'''# Day 5 -- Mini-project: The Tutor Agent
-Select an action, then execute it. The drive should drop from 0.8 to 0.3.
+day("day5-prover",
+r'''# Day 5 -- Mini-project: Theorem Prover
+Prove (C Cat) and (B Dog) using the URE.
 ## Your turn
-Drive and Action given. Call select, then act.
-Then:  python3 tools/check.py adv_week03 --day 5
+Rules given. Query both.
+Then:  python3 tools/check.py adv_week04 --day 5
 ''',
 r'''; Day 5.
-(PsiDrive Recursion 0.8)
-(PsiAction PracticeRecursion (satisfies Recursion))
-; 1) ask psi-select Recursion
-; 2) ask psi-act PracticeRecursion
+(Rule (=> (A $x) (B $x)))
+(Rule (=> (B $x) (C $x)))
+; 1) ask ure &self (A Cat) -> should chain to C? No, just one step.
+; Wait, let's just query the rules directly for the proof.
+; 1) ask ure &self (B Cat) -> (C Cat)
+; 2) ask ure &self (A Dog) -> (B Dog)
 ''',
 r'''
-(PsiDrive Recursion 0.8)
-(PsiAction PracticeRecursion (satisfies Recursion))
-!(psi-select Recursion)
-!(psi-act PracticeRecursion)
+(Rule (=> (A $x) (B $x)))
+(Rule (=> (B $x) (C $x)))
+!(ure &self (B Cat))
+!(ure &self (A Dog))
 ''')
 
 day("day6-review",
 r'''# Day 6 -- review
-Test the threshold: if drive is 0.4, select should return no-action.
+Chain A->B->C for two different inputs.
 ## Your turn
-Drive (0.4) and Action given. Call select.
-Then:  python3 tools/check.py adv_week03 --day 6
+Rules given. Call ure-chain for A and C.
+Then:  python3 tools/check.py adv_week04 --day 6
 ''',
 r'''; Day 6.
-(PsiDrive Recursion 0.4)
-(PsiAction PracticeRecursion (satisfies Recursion))
-; 1) ask psi-select Recursion
-; 2) store new drive Logic 0.8, query it
+(Rule (=> (A $x) (B $x)))
+(Rule (=> (B $x) (C $x)))
+; 1) ask ure-chain &self (A A) (C A)
+; 2) ask ure-chain &self (A B) (C B) -- wait, input is A.
+; Let's just do:
+; 1) ask ure &self (A A)
+; 2) ask ure-chain &self (A A) (C A)
 ''',
 r'''
-(PsiDrive Recursion 0.4)
-(PsiAction PracticeRecursion (satisfies Recursion))
-!(psi-select Recursion)
-(PsiDrive Logic 0.8)
-!(match &self (PsiDrive Logic $s) $s)
+(Rule (=> (A $x) (B $x)))
+(Rule (=> (B $x) (C $x)))
+!(ure &self (A A))
+!(ure-chain &self (A A) (C A))
 ''')
 
 day("day7-mastery",
 r'''# Day 7 -- mastery
-Full cycle: Select, Act, verify new strength.
+Prove a chain and a single step.
 ## Your turn
-Drive (0.8) and Action given. Run the cycle.
-Then:  python3 tools/check.py adv_week03 --day 7
+Rules given.
+Then:  python3 tools/check.py adv_week04 --day 7
 ''',
 r'''; Day 7.
-(PsiDrive Recursion 0.8)
-(PsiAction PracticeRecursion (satisfies Recursion))
-; 1) ask psi-select Recursion
-; 2) ask psi-act PracticeRecursion
+(Rule (=> (X $x) (Y $x)))
+(Rule (=> (Y $x) (Z $x)))
+(Rule (=> (A $x) (B $x)))
+; 1) ask ure-chain &self (X X) (Z X)
+; 2) ask ure &self (A Y)
 ''',
 r'''
-(PsiDrive Recursion 0.8)
-(PsiAction PracticeRecursion (satisfies Recursion))
-!(psi-select Recursion)
-!(psi-act PracticeRecursion)
+(Rule (=> (X $x) (Y $x)))
+(Rule (=> (Y $x) (Z $x)))
+(Rule (=> (A $x) (B $x)))
+!(ure-chain &self (X X) (Z X))
+!(ure &self (A Y))
 ''')
 
-# Update check.py to add py-gt and py-sub
+# Update check.py (no new bridge ops needed for this week, pure MeTTa)
 F["tools/check.py"] = r'''#!/usr/bin/env python3
 import argparse, json, sys, time
 from pathlib import Path
@@ -285,8 +288,8 @@ def main():
         p = R / rel
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(c)
-    print(f"Added {len(F)} files (Advanced Week 3: OpenPsi).")
-    print("Prove it:  python3 tools/check.py adv_week03 --solution")
+    print(f"Added {len(F)} files (Advanced Week 4: URE & Metaprogramming).")
+    print("Prove it:  python3 tools/check.py adv_week04 --solution")
 
 if __name__ == "__main__":
     main()
