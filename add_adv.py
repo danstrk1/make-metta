@@ -51,7 +51,7 @@ F["course/adv_week04/checks.json"] = json.dumps({
         "day4-chain":     {"expect": ["(C Cat)"]},
         "day5-prover":    {"expect": ["(C Cat)", "(B Dog)"]},
         "day6-review":    {"expect": ["(B A)", "(C A)"]},
-        "day7-mastery":   {"expect": ["(C X)", "(B Y)"]},
+        "day7-mastery":   {"expect": ["(Z X)", "(B Y)"]},
     }
 }, indent=2) + "\n"
 
