@@ -1,0 +1,42 @@
+{
+  "week": "adv_week02",
+  "days": {
+    "day1-stv": {
+      "expect": [
+        "0.8"
+      ]
+    },
+    "day2-inheritance": {
+      "expect": [
+        "(Cat Animal 0.9)"
+      ]
+    },
+    "day3-deduction": {
+      "expect": [
+        "(STV 0.72 0.81)"
+      ]
+    },
+    "day4-induction": {
+      "expect": [
+        "(STV 0.72 0.81)"
+      ]
+    },
+    "day5-tuffy": {
+      "expect": [
+        "(STV 0.72 0.81)"
+      ]
+    },
+    "day6-review": {
+      "expect": [
+        "0.5",
+        "(STV 0.72 0.81)"
+      ]
+    },
+    "day7-mastery": {
+      "expect": [
+        "0.4",
+        "(STV 0.72 0.81)"
+      ]
+    }
+  }
+}

@@ -1,0 +1,17 @@
+
+(= (stv-strength (STV $s $c)) $s)
+(= (stv-confidence (STV $s $c)) $c)
+(= (pln-deduce $A $B $C)
+   (let $s1 (match &self (InheritanceLink $A $B (STV $s1 $c1)) $s1)
+        (let $s2 (match &self (InheritanceLink $B $C (STV $s2 $c2)) $s2)
+             (let $c1 (match &self (InheritanceLink $A $B (STV $s1 $c1)) $c1)
+                  (let $c2 (match &self (InheritanceLink $B $C (STV $s2 $c2)) $c2)
+                       (STV (py-mul $s1 $s2) (py-mul $c1 $c2)))))))
+(= (pln-induce $A $B $C)
+   (let $s1 (match &self (InheritanceLink $A $B (STV $s1 $c1)) $s1)
+        (let $s2 (match &self (InheritanceLink $A $C (STV $s2 $c2)) $s2)
+             (let $c1 (match &self (InheritanceLink $A $B (STV $s1 $c1)) $c1)
+                  (let $c2 (match &self (InheritanceLink $A $C (STV $s2 $c2)) $c2)
+                       (STV (py-mul $s1 $s2) (py-mul $c1 $c2)))))))
+
+!(stv-strength (STV 0.8 0.9))
