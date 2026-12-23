@@ -10,6 +10,13 @@ jobs:
           python-version: "3.11"
       - run: pip install -r requirements.txt
       - run: python3 tools/doctor.py
+      - run: python3 tools/check.py week01 --examples
+      - run: python3 tools/check_vocabulary.py week01
+      - run: python3 tools/check_hooks.py
+      - run: python3 projects/bell-reasoner/run.py
+      - run: python3 -m unittest discover -s projects/bell-reasoner/tests
+      - run: python3 projects/circuit-inspector/run.py q0 q2
+      - run: python3 -m unittest discover -s projects/circuit-inspector/tests
       - run: python3 tools/check.py week01 --solution
       - run: python3 tools/check.py week02 --solution
       - run: python3 tools/check.py week03 --solution

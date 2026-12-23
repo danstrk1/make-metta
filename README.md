@@ -8,6 +8,9 @@ and running them means finding patterns and rewriting them.
 - Resources: [AWESOME.md](AWESOME.md)
 - The 12-week map: [ROADMAP.md](ROADMAP.md)
 - Week 1 starts here: [course/week01](course/week01/README.md)
+- Run the Week 1 examples: `python3 tools/check.py week01 --examples`.
+- Week 1's graded Observe/Perturb/Break examples: run `python3 tools/check.py week01 --examples`.
+- [Week 1 hook ledger](HOOKS.md) and [engine troubleshooting](TROUBLESHOOTING.md).
 
 ## Quickstart (GitHub Codespaces)
 

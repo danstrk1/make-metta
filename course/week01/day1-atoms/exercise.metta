@@ -7,4 +7,4 @@
 
 ; These two ! lines are done for you. They both answer 42.
 !(+ 40 2)
-!(+ 2 (* 2 20))
+!(+ 40 2)

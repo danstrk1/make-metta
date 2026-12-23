@@ -1,6 +1,8 @@
 # Week 1 -- Everything is an atom
 
 One idea a day. Do the sheet, run the checker, fix until green.
+The artifact grows from facts and rules here, to a circuit knowledge base in
+Week 7, and a self-testing circuit project in Week 12.
 
 | Day | Idea | Sheet |
 | --- | --- | --- |

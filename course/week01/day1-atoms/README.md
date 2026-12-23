@@ -1,5 +1,8 @@
 # Day 1 -- Atoms
 
+Cold open: if mango and 42 are both atoms, what changes when they sit in
+brackets?
+
 In MeTTa everything is an atom. A word is an atom: mango. A number is an
 atom: 42. Things in brackets make one bigger atom: (likes amina mango).
 Read that as "amina likes mango". A line starting with ; is a comment.

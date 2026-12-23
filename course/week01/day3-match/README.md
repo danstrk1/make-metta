@@ -1,5 +1,8 @@
 # Day 3 -- Find facts with match
 
+Previously on: `!` evaluates an expression. Cold open: how can one question
+retrieve only the facts that fit?
+
 The machine keeps your facts in a space called &self. match looks for facts
 that fit a shape. $c is a hole: "anything, and call it c".
 

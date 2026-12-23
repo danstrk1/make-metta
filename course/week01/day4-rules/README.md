@@ -1,5 +1,8 @@
 # Day 4 -- Teach a rule with =
 
+Previously on: `match` found facts by shape. Cold open: can one rule answer a
+whole family of calculations?
+
 Facts are things that are true. Rules are how to work things out.
 = teaches a rule:
 

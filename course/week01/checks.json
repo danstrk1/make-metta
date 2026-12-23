@@ -1,7 +1,21 @@
 {
   "week": "week01",
+  "hooks": [
+    {"from": "day1-atoms/example3.metta", "to": "day2-ask/example1.metta", "query": "(+ 40 2)"},
+    {"from": "day2-ask/example3.metta", "to": "day3-match/example1.metta", "query": "(* 4 (+ 1 2))"},
+    {"from": "day3-match/example3.metta", "to": "day4-rules/example1.metta", "query": "!(match &self (color ocean $c) $c)"},
+    {"from": "day4-rules/example3.metta", "to": "day5-mini-project/example1.metta", "query": "!(match &self (sound dog $s) $s)"},
+    {"from": "day5-mini-project/example3.metta", "to": "day6-review/example1.metta", "query": "!(match &self (sound fish $s) $s)"},
+    {"from": "day6-review/example3.metta", "to": "day7-mastery/example1.metta", "query": "!(match &self (pet nala $kind) $kind)"}
+  ],
   "days": {
     "day1-atoms": {
+      "allowed_symbols": ["!", "+"],
+      "examples": [
+        {"file": "example1.metta", "expect": ["42"]},
+        {"file": "example2.metta", "expect": ["41"]},
+        {"file": "example3.metta", "expect": []}
+      ],
       "expect": [
         "42",
         "42"
@@ -23,6 +37,12 @@
       ]
     },
     "day2-ask": {
+      "allowed_symbols": ["!", "+", "-", "*"],
+      "examples": [
+        {"file": "example1.metta", "expect": ["42", "5"]},
+        {"file": "example2.metta", "expect": ["12"]},
+        {"file": "example3.metta", "expect": []}
+      ],
       "expect": [
         "5",
         "6",
@@ -32,6 +52,12 @@
       ]
     },
     "day3-match": {
+      "allowed_symbols": ["!", "+", "-", "*", "match", "&self"],
+      "examples": [
+        {"file": "example1.metta", "expect": ["12", "blue"]},
+        {"file": "example2.metta", "expect": ["blood"]},
+        {"file": "example3.metta", "expect": []}
+      ],
       "expect": [
         "blue",
         "green",
@@ -39,6 +65,12 @@
       ]
     },
     "day4-rules": {
+      "allowed_symbols": ["!", "+", "-", "*", "match", "&self", "="],
+      "examples": [
+        {"file": "example1.metta", "expect": ["42", "blue"]},
+        {"file": "example2.metta", "expect": ["42"]},
+        {"file": "example3.metta", "expect": []}
+      ],
       "expect": [
         "42",
         "100",
@@ -46,6 +78,12 @@
       ]
     },
     "day5-mini-project": {
+      "allowed_symbols": ["!", "+", "-", "*", "match", "&self", "="],
+      "examples": [
+        {"file": "example1.metta", "expect": ["woof", "woof"]},
+        {"file": "example2.metta", "expect": ["meow"]},
+        {"file": "example3.metta", "expect": []}
+      ],
       "expect": [
         "dog",
         "woof",
@@ -53,6 +91,12 @@
       ]
     },
     "day6-review": {
+      "allowed_symbols": ["!", "+", "-", "*", "match", "&self", "="],
+      "examples": [
+        {"file": "example1.metta", "expect": ["splash"]},
+        {"file": "example2.metta", "expect": ["orange"]},
+        {"file": "example3.metta", "expect": []}
+      ],
       "expect": [
         "15",
         "12",
@@ -62,6 +106,12 @@
       ]
     },
     "day7-mastery": {
+      "allowed_symbols": ["!", "+", "-", "*", "match", "&self", "="],
+      "examples": [
+        {"file": "example1.metta", "expect": ["cat"]},
+        {"file": "example2.metta", "expect": ["42"]},
+        {"file": "example3.metta", "expect": []}
+      ],
       "expect": [
         "42",
         "35",

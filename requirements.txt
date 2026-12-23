@@ -1,0 +1,1 @@
+-r projects/bell-reasoner/requirements.txt
